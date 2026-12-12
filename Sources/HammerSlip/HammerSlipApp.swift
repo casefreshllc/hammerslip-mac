@@ -40,7 +40,9 @@ struct HammerSlipApp: App {
             SettingsView().environmentObject(model)
         }
 
-        MenuBarExtra(isInserted: $model.cfg.menuBar) {
+        // Only write the setting when it really changes (writing it at all redraws the app).
+        MenuBarExtra(isInserted: Binding(get: { model.cfg.menuBar },
+                                         set: { if model.cfg.menuBar != $0 { model.cfg.menuBar = $0 } })) {
             MenuBarMenu().environmentObject(model)
         } label: {
             MenuBarIcon().environmentObject(model)
