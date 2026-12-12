@@ -43,11 +43,21 @@ public struct WhatnotSettings: Equatable {
                                liveOnly: (j["live_only"] as? Bool) != false)
     }
 
+    static func fileSays(_ url: URL, _ key: String) -> Bool {
+        guard let d = try? Data(contentsOf: url),
+              let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { return false }
+        return (j[key] as? Bool) == true
+    }
+
     /// The saved settings. The first time, if the Python version of HammerSlip is connected on
     /// this Mac, its token is used (and saved here), so there's nothing to paste again.
     public static func load() -> WhatnotSettings {
         let file = read(url)
         if let t = Keychain.read(), !t.isEmpty {
+            return WhatnotSettings(token: t, liveOnly: file?.liveOnly ?? true)
+        }
+        // Saved by an earlier version: macOS asks for the Mac's password once (Always Allow).
+        if fileSays(url, "keychain"), let t = Keychain.read(allowPrompt: true), !t.isEmpty {
             return WhatnotSettings(token: t, liveOnly: file?.liveOnly ?? true)
         }
         if let s = file, !s.token.isEmpty {          // kept in the file by 2.0.0: move it
@@ -68,7 +78,7 @@ public struct WhatnotSettings: Equatable {
         try? fm.createDirectory(at: Self.url.deletingLastPathComponent(), withIntermediateDirectories: true)
         // The token goes in the Keychain; only if that fails is it kept in the file.
         let inKeychain = Keychain.save(token) && Keychain.read() == token
-        var obj: [String: Any] = ["live_only": liveOnly]
+        var obj: [String: Any] = ["live_only": liveOnly, "keychain": inKeychain && !token.isEmpty]
         if !inKeychain { obj["token"] = token }
         guard let data = try? JSONSerialization.data(withJSONObject: obj, options: [.prettyPrinted]) else { return }
         let tmp = Self.url.appendingPathExtension("tmp")

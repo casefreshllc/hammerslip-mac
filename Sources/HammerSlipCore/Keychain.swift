@@ -4,9 +4,8 @@ import Security
 /// Keeps the Whatnot token in the Mac's Keychain (encrypted), not in a file.
 ///
 /// The app is signed without an Apple developer certificate, so every new version looks like a
-/// different app to the Keychain. To avoid a password prompt after each update, the token's
-/// entry lets HammerSlip read it without asking (it never asks; if the Keychain wants to, the
-/// read just fails and the app asks for the token again).
+/// different app to the Keychain: after an update macOS asks once for the Mac's password
+/// ("Always Allow"), then never again until the next update.
 public enum Keychain {
     public static var service = AppInfo.env("HAMMERSLIP_KEYCHAIN_SERVICE") ?? "com.casefresh.hammerslip.swift"
     static let account = "whatnot-token"
@@ -79,7 +78,7 @@ public enum Keychain {
         q[kSecAttrLabel as String] = "HammerSlip Whatnot token"
         if let access = openAccess() { q[kSecAttrAccess as String] = access }
         let ok = withPrompts(false) { SecItemAdd(q as CFDictionary, nil) } == errSecSuccess
-        if ok { lastSaveNote = untieFromThisBuild() }
+        if ok { lastSaveNote = untieFromThisBuild() }   // works only where the Keychain allows it
         return ok
     }
 

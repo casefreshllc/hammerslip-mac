@@ -108,12 +108,14 @@ enum KeychainCheck {
         guard let mode = env["HAMMERSLIP_KEYCHAIN_TEST"], let out = env["HAMMERSLIP_KEYCHAIN_TEST_OUT"] else { return }
         Keychain.service = "com.casefresh.hammerslip.swift.buildtest"
         var result: String
-        if mode == "write" {
+        switch mode {
+        case "write":
             result = Keychain.save("ci-token-123") ? "saved" : "save failed"
-            result += " (\(Keychain.lastSaveNote))"
-        } else {
-            result = "read: " + (Keychain.read() ?? "nothing")
+        case "cleanup":
             Keychain.delete()
+            result = Keychain.read() == nil ? "deleted" : "still there"
+        default:
+            result = "read: " + (Keychain.read() ?? "nothing")
         }
         try? Data(result.utf8).write(to: URL(fileURLWithPath: out))
         exit(0)

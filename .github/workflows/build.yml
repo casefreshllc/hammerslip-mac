@@ -163,10 +163,10 @@ jobs:
           [ ! -e "$T/update.dmg" ] || { echo "::error title=updater::downloaded .dmg not cleaned up"; exit 1; }
           echo "::notice title=updater-selftest::waited for the app to quit, replaced it from the .dmg (now $V), cleaned up and reopened it"
 
-      # The token stays in the Keychain across updates: a newer build (different signature)
-      # must read what an older build saved, without a password prompt.
-      - name: Self-test the Keychain across updates
-        timeout-minutes: 3
+      # The token in the Keychain: the app reads it back without asking, and a newer build
+      # (different signature, which macOS asks the password for) never freezes waiting.
+      - name: Self-test the Keychain
+        timeout-minutes: 4
         run: |
           set -e
           T="$RUNNER_TEMP/kctest"; rm -rf "$T"; mkdir -p "$T"
@@ -174,15 +174,16 @@ jobs:
           ditto "build/HammerSlip Swift.app" "$T/new.app"
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 9.9.9" "$T/new.app/Contents/Info.plist"
           codesign --force --deep -s - "$T/new.app"
-          echo "old: $(codesign -dvvv "$T/old.app" 2>&1 | grep -m1 CDHash)"
-          echo "new: $(codesign -dvvv "$T/new.app" 2>&1 | grep -m1 CDHash)"
-          HAMMERSLIP_KEYCHAIN_TEST=write HAMMERSLIP_KEYCHAIN_TEST_OUT="$T/w.txt" "$T/old.app/Contents/MacOS/HammerSlip" &
-          P=$!; for i in $(seq 1 30); do kill -0 $P 2>/dev/null || break; sleep 1; done; kill $P 2>/dev/null || true
-          HAMMERSLIP_KEYCHAIN_TEST=read HAMMERSLIP_KEYCHAIN_TEST_OUT="$T/r.txt" "$T/new.app/Contents/MacOS/HammerSlip" &
-          P=$!; for i in $(seq 1 30); do kill -0 $P 2>/dev/null || break; sleep 1; done; kill $P 2>/dev/null || true
-          W="$(cat "$T/w.txt" 2>/dev/null || echo none)"; R="$(cat "$T/r.txt" 2>/dev/null || echo none)"
-          echo "::notice title=keychain-selftest::older build: $W / newer build: $R"
-          [[ "$W" == saved* ]] && [ "$R" = "read: ci-token-123" ] || { echo "::error title=keychain::$W / $R"; exit 1; }
+          run() {  # app mode -> result (or "hung" if it didn't finish in 20 seconds)
+            rm -f "$T/out.txt"
+            HAMMERSLIP_KEYCHAIN_TEST=$2 HAMMERSLIP_KEYCHAIN_TEST_OUT="$T/out.txt" "$T/$1.app/Contents/MacOS/HammerSlip" &
+            local P=$!; for i in $(seq 1 20); do kill -0 $P 2>/dev/null || break; sleep 1; done
+            if kill -0 $P 2>/dev/null; then kill $P; echo hung; else cat "$T/out.txt" 2>/dev/null || echo none; fi
+          }
+          A="$(run old write)"; B="$(run old read)"; C="$(run new read)"; D="$(run old cleanup)"
+          echo "::notice title=keychain-selftest::save: $A / same build reads: $B / newer build (no prompt): $C / cleanup: $D"
+          [ "$A" = saved ] && [ "$B" = "read: ci-token-123" ] && [ "$C" != hung ] && [ "$D" = deleted ] \
+            || { echo "::error title=keychain::$A / $B / $C / $D"; exit 1; }
 
       - uses: actions/setup-python@v5
         with:
