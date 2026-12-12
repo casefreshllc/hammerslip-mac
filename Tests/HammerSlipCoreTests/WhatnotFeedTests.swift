@@ -108,7 +108,7 @@ final class WhatnotFeedTests: XCTestCase {
                            onSale: { [got] in got!.sale($0) }, onState: { [got] in got!.state($0, $1) }).start()
     }
 
-    func waitUntil(_ timeout: Double = 5, _ cond: () -> Bool) async -> Bool {
+    func waitUntil(_ timeout: Double = 5, _ cond: @escaping () -> Bool) async -> Bool {
         let end = Date().addingTimeInterval(timeout)
         while Date() < end {
             if cond() { return true }
