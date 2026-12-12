@@ -147,7 +147,8 @@ public enum CUPS {
               let a = Double(g[0] ?? ""), let b = Double(g[1] ?? "") else { return nil }
         var unit = (g[2] ?? "").lowercased()
         if unit.isEmpty { unit = max(a, b) <= 20 ? "in" : "mm" }   // "4x6" is inches
-        let k = ["mm": 1.0, "cm": 10.0, "in": 25.4][unit] ?? 1
+        let factors: [String: Double] = ["mm": 1, "cm": 10, "in": 25.4]
+        let k: Double = factors[unit] ?? 1
         return (a * k, b * k)
     }
 
