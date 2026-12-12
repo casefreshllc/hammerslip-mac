@@ -3,7 +3,10 @@ import HammerSlipCore
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    /// With the menu bar icon on, closing the window keeps HammerSlip running (and printing).
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        !(AppModel.shared?.cfg.menuBar ?? false)
+    }
 
     func applicationWillTerminate(_ notification: Notification) {
         AppModel.shared?.shutdown()
@@ -14,6 +17,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct HammerSlipApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var model = AppModel()
+
+    init() {
+        KeychainCheck.runIfAsked()
+    }
 
     var body: some Scene {
         Window("\(AppInfo.name)  v\(AppInfo.version)", id: "main") {
@@ -27,6 +34,16 @@ struct HammerSlipApp: App {
             CommandGroup(after: .appInfo) {
                 Button("Check for Updates…") { model.checkUpdates(manual: true) }
             }
+        }
+
+        Settings {
+            SettingsView().environmentObject(model)
+        }
+
+        MenuBarExtra(isInserted: $model.cfg.menuBar) {
+            MenuBarMenu().environmentObject(model)
+        } label: {
+            MenuBarIcon().environmentObject(model)
         }
     }
 }

@@ -37,6 +37,9 @@ struct WhatnotConnectView: View {
                 Toggle("Show", isOn: $showToken).toggleStyle(.checkbox)
             }
             Toggle("Only print sales from my live show", isOn: $liveOnly).toggleStyle(.checkbox)
+            Text("Your token is kept in your Mac's Keychain.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
             if !result.isEmpty {
                 Text(result)
                     .foregroundColor(level.map { Theme.level($0, dark: m.cfg.darkMode) } ?? .secondary)

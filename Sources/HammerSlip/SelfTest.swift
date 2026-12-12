@@ -47,6 +47,10 @@ enum SelfTest {
             m.after(6) {
                 let win = NSApp.windows.first { $0.isVisible && $0.title.hasPrefix(AppInfo.name) }
                 report["window_shown"] = win != nil
+                report["menu_bar_icon"] = NSApp.windows.contains {
+                    String(describing: type(of: $0)).contains("StatusBar")
+                }
+                report["notifications_setting"] = m.cfg.notifications
                 if let w = win { report["window_size"] = "\(Int(w.frame.width))x\(Int(w.frame.height))" }
                 m.cfg.darkMode = true
                 m.applyAppearance()

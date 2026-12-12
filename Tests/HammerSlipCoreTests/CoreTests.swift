@@ -159,3 +159,28 @@ final class SupportTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: old.appendingPathComponent("sales_log_2026-10-01_2330.csv").path))
     }
 }
+
+final class KeychainTests: XCTestCase {
+    func testTokenGoesInTheKeychainNotTheFile() throws {
+        Keychain.service = "com.casefresh.hammerslip.swift.unittest"
+        defer { Keychain.delete() }
+        XCTAssertTrue(Keychain.save("abc123"))
+        XCTAssertEqual(Keychain.read(), "abc123")
+        XCTAssertTrue(Keychain.save("def456"))
+        XCTAssertEqual(Keychain.read(), "def456")
+        Keychain.delete()
+        XCTAssertNil(Keychain.read())
+
+        // A token left in whatnot.json (as 2.0.0 kept it) moves to the Keychain.
+        let file = AppInfo.settingsDir.appendingPathComponent("whatnot.json")
+        try FileManager.default.createDirectory(at: AppInfo.settingsDir, withIntermediateDirectories: true)
+        try Data(#"{"token": "old-file-token", "live_only": false}"#.utf8).write(to: file)
+        let s = WhatnotSettings.load()
+        XCTAssertEqual(s, WhatnotSettings(token: "old-file-token", liveOnly: false))
+        XCTAssertEqual(Keychain.read(), "old-file-token")
+        let saved = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as! [String: Any]
+        XCTAssertNil(saved["token"], "token should no longer be in the file")
+        XCTAssertEqual(saved["live_only"] as? Bool, false)
+        XCTAssertEqual(WhatnotSettings.load(), s)
+    }
+}

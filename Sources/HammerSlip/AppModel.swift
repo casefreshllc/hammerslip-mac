@@ -89,6 +89,7 @@ final class AppModel: ObservableObject {
             SelfTest.run(self, reportPath: path)
             return
         }
+        Notifier.setUp()
         after(0.5) { self.apiRestart(askIfMissing: true) }
         after(4) { self.checkUpdates(manual: false) }
     }
@@ -203,6 +204,9 @@ final class AppModel: ObservableObject {
     }
 
     func setConn(_ text: String, _ level: ConnLevel) {
+        if level == .bad && connLevel != .bad && feed != nil {
+            Notifier.post("Whatnot connection problem", text)
+        }
         connText = text
         connLevel = level
     }
@@ -224,6 +228,8 @@ final class AppModel: ObservableObject {
         case .failed:
             addRow(user, "✗ payment failed", sale.title, isOrder: true, price: sale.price, giveaway: sale.giveaway)
             status = "\(clock(seconds: true))  @\(user)'s payment didn't go through, so no label was printed."
+            Notifier.post("Payment didn't go through",
+                          "@\(user)'s payment\(sale.title.isEmpty ? "" : " for \(sale.title)") was declined, so no label was printed.")
         case .gaveUp:
             addRow(user, "✗ never paid", sale.title, isOrder: true, price: sale.price)
         default:
@@ -328,6 +334,7 @@ final class AppModel: ObservableObject {
             }
         } else {
             status = "Print failed for \(user): \(result.replacingOccurrences(of: "ERROR: ", with: ""))"
+            Notifier.post("Label didn't print", "@\(user): \(result.replacingOccurrences(of: "ERROR: ", with: ""))")
             if source == .sale && !printedOK.contains(key) {
                 // They have no label that actually came out, so let their next purchase print.
                 labeledUsers.remove(key)
@@ -460,6 +467,7 @@ final class AppModel: ObservableObject {
         updateTitle = "Update to \(info.version)"
         if !manual {
             status = "Version \(info.version) is available. Click 'Update to \(info.version)' at the bottom when you're not in a show."
+            Notifier.post("HammerSlip \(info.version) is available", "Click 'Update to \(info.version)' when you're not in a show.")
             return
         }
         if info.url == nil {

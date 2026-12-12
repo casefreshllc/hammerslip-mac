@@ -24,7 +24,8 @@ public struct WhatnotApiError: LocalizedError {
     public var errorDescription: String? { message }
 }
 
-/// Saved connection settings (whatnot.json in the settings folder, readable only by you).
+/// Saved connection settings: the token in the Keychain, "only my live show" in whatnot.json
+/// in the settings folder.
 public struct WhatnotSettings: Equatable {
     public var token: String
     public var liveOnly: Bool
@@ -45,20 +46,30 @@ public struct WhatnotSettings: Equatable {
     /// The saved settings. The first time, if the Python version of HammerSlip is connected on
     /// this Mac, its token is used (and saved here), so there's nothing to paste again.
     public static func load() -> WhatnotSettings {
-        if let s = read(url) { return s }
-        if AppInfo.env("HAMMERSLIP_SETTINGS_DIR") == nil,
-           let s = read(AppInfo.pythonSettingsDir.appendingPathComponent("whatnot.json")),
-           !s.token.isEmpty {
+        let file = read(url)
+        if let t = Keychain.read(), !t.isEmpty {
+            return WhatnotSettings(token: t, liveOnly: file?.liveOnly ?? true)
+        }
+        if let s = file, !s.token.isEmpty {          // kept in the file by 2.0.0: move it
             s.save()
             return s
         }
-        return WhatnotSettings(token: "", liveOnly: true)
+        if AppInfo.env("HAMMERSLIP_SETTINGS_DIR") == nil,
+           let s = read(AppInfo.pythonSettingsDir.appendingPathComponent("whatnot.json")),
+           !s.token.isEmpty {
+            WhatnotSettings(token: s.token, liveOnly: file?.liveOnly ?? s.liveOnly).save()
+            return WhatnotSettings(token: s.token, liveOnly: file?.liveOnly ?? s.liveOnly)
+        }
+        return WhatnotSettings(token: "", liveOnly: file?.liveOnly ?? true)
     }
 
     public func save() {
         let fm = FileManager.default
         try? fm.createDirectory(at: Self.url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let obj: [String: Any] = ["token": token, "live_only": liveOnly]
+        // The token goes in the Keychain; only if that fails is it kept in the file.
+        let inKeychain = Keychain.save(token) && Keychain.read() == token
+        var obj: [String: Any] = ["live_only": liveOnly]
+        if !inKeychain { obj["token"] = token }
         guard let data = try? JSONSerialization.data(withJSONObject: obj, options: [.prettyPrinted]) else { return }
         let tmp = Self.url.appendingPathExtension("tmp")
         fm.createFile(atPath: tmp.path, contents: data, attributes: [.posixPermissions: 0o600])

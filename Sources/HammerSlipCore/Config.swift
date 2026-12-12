@@ -67,6 +67,8 @@ public struct AppConfig: Codable, Equatable {
     public var printEverySale = false
     public var giveaways = GiveawayMode.always
     public var printers: [String: PrinterSettings] = [:]
+    public var notifications = true           // Mac notifications for problems
+    public var menuBar = true                 // menu bar icon; closing the window keeps it running
 
     public init() {}
 
@@ -76,7 +78,8 @@ public struct AppConfig: Codable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case printerName = "printer_name", dryRun = "dry_run", darkMode = "dark_mode", label,
-             printEverySale = "print_every_sale", giveaways, printers
+             printEverySale = "print_every_sale", giveaways, printers, notifications,
+             menuBar = "menu_bar"
     }
 
     public init(from decoder: Decoder) throws {
@@ -88,6 +91,8 @@ public struct AppConfig: Codable, Equatable {
         printEverySale = (try? c.decodeIfPresent(Bool.self, forKey: .printEverySale)) ?? false
         giveaways = (try? c.decodeIfPresent(GiveawayMode.self, forKey: .giveaways)) ?? .always
         printers = (try? c.decodeIfPresent([String: PrinterSettings].self, forKey: .printers)) ?? [:]
+        notifications = (try? c.decodeIfPresent(Bool.self, forKey: .notifications)) ?? true
+        menuBar = (try? c.decodeIfPresent(Bool.self, forKey: .menuBar)) ?? true
     }
 
     public func jsonData() -> Data {
