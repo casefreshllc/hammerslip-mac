@@ -182,7 +182,7 @@ jobs:
           P=$!; for i in $(seq 1 30); do kill -0 $P 2>/dev/null || break; sleep 1; done; kill $P 2>/dev/null || true
           W="$(cat "$T/w.txt" 2>/dev/null || echo none)"; R="$(cat "$T/r.txt" 2>/dev/null || echo none)"
           echo "::notice title=keychain-selftest::older build: $W / newer build: $R"
-          [ "$W" = "saved" ] && [ "$R" = "read: ci-token-123" ] || { echo "::error title=keychain::$W / $R"; exit 1; }
+          [[ "$W" == saved* ]] && [ "$R" = "read: ci-token-123" ] || { echo "::error title=keychain::$W / $R"; exit 1; }
 
       - uses: actions/setup-python@v5
         with:

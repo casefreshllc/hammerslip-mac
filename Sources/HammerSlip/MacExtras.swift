@@ -110,6 +110,7 @@ enum KeychainCheck {
         var result: String
         if mode == "write" {
             result = Keychain.save("ci-token-123") ? "saved" : "save failed"
+            result += " (\(Keychain.lastSaveNote))"
         } else {
             result = "read: " + (Keychain.read() ?? "nothing")
             Keychain.delete()
