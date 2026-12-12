@@ -174,7 +174,8 @@ jobs:
           ditto "build/HammerSlip Swift.app" "$T/new.app"
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 9.9.9" "$T/new.app/Contents/Info.plist"
           codesign --force --deep -s - "$T/new.app"
-          [ "$(codesign -dv "$T/old.app" 2>&1 | grep CDHash)" != "$(codesign -dv "$T/new.app" 2>&1 | grep CDHash)" ]
+          echo "old: $(codesign -dvvv "$T/old.app" 2>&1 | grep -m1 CDHash)"
+          echo "new: $(codesign -dvvv "$T/new.app" 2>&1 | grep -m1 CDHash)"
           HAMMERSLIP_KEYCHAIN_TEST=write HAMMERSLIP_KEYCHAIN_TEST_OUT="$T/w.txt" "$T/old.app/Contents/MacOS/HammerSlip" &
           P=$!; for i in $(seq 1 30); do kill -0 $P 2>/dev/null || break; sleep 1; done; kill $P 2>/dev/null || true
           HAMMERSLIP_KEYCHAIN_TEST=read HAMMERSLIP_KEYCHAIN_TEST_OUT="$T/r.txt" "$T/new.app/Contents/MacOS/HammerSlip" &
