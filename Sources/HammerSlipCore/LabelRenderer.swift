@@ -40,10 +40,22 @@ public enum LabelRenderer {
         return CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attrs))
     }
 
-    /// Where the ink of `text` lands, relative to where it's drawn (baseline origin, y up).
-    static func ink(_ text: String, _ font: CTFont) -> CGRect {
-        let b = CTLineGetBoundsWithOptions(line(text, font), .useGlyphPathBounds)
-        return b.isNull ? .zero : b
+    /// The box Pillow measures for a line of text, relative to where it's drawn (x from the
+    /// pen position, y down from the baseline): across, from the pen position to the end of
+    /// the text's advance (or the ink, if it reaches further); up and down, the ink itself.
+    struct Metrics {
+        var left: Double, right: Double, top: Double, bottom: Double
+        var width: Double { right - left }
+        var height: Double { bottom - top }
+    }
+
+    static func metrics(_ text: String, _ font: CTFont) -> Metrics {
+        let l = line(text, font)
+        var ink = CTLineGetBoundsWithOptions(l, .useGlyphPathBounds)
+        if ink.isNull { ink = .zero }
+        let advance = Double(CTLineGetTypographicBounds(l, nil, nil, nil))
+        return Metrics(left: min(0, Double(ink.minX)), right: max(advance, Double(ink.maxX)),
+                       top: -Double(ink.maxY), bottom: -Double(ink.minY))
     }
 
     // MARK: fitting
@@ -53,8 +65,8 @@ public enum LabelRenderer {
                     minimum: Int, step: Int) -> Int {
         var size = start
         while size > minimum {
-            let b = ink(text, font(bold: bold, size: size))
-            if Double(b.width) <= maxW && Double(b.height) <= maxH { return size }
+            let b = metrics(text, font(bold: bold, size: size))
+            if b.width <= maxW && b.height <= maxH { return size }
             size -= step
         }
         return minimum
@@ -75,11 +87,11 @@ public enum LabelRenderer {
         var top = Double.infinity, bottom = -Double.infinity, width = 0.0
         let stepY = lineStep(font, spacing: spacing)
         for (i, l) in lines.enumerated() {
-            let b = ink(l, font)
-            if b.width == 0 && b.height == 0 { continue }
-            top = min(top, Double(i) * stepY - Double(b.maxY))
-            bottom = max(bottom, Double(i) * stepY - Double(b.minY))
-            width = max(width, Double(b.width))
+            let b = metrics(l, font)
+            if b.height == 0 { continue }
+            top = min(top, Double(i) * stepY + b.top)
+            bottom = max(bottom, Double(i) * stepY + b.bottom)
+            width = max(width, b.width)
         }
         if !top.isFinite { return Block(top: 0, bottom: 0, width: 0) }
         return Block(top: top, bottom: bottom, width: width)
@@ -104,7 +116,7 @@ public enum LabelRenderer {
         let f = font(bold: bold, size: size)
         var chars = Array(text)
         while chars.count > 1 {
-            if Double(ink(String(chars), f).width) <= maxW { break }
+            if metrics(String(chars), f).width <= maxW { break }
             chars = Array(String(chars.dropLast(2)).rstripped) + ["…"]
         }
         return (String(chars), size)
@@ -143,19 +155,16 @@ public enum LabelRenderer {
         /// Draw one line with its ink centered across the label and its ink top at `inkTop`
         /// (pixels from the top).
         func draw(_ text: String, _ font: CTFont, inkTop: Double) {
-            let l = LabelRenderer.line(text, font)
-            var b = CTLineGetBoundsWithOptions(l, .useGlyphPathBounds)
-            if b.isNull { b = .zero }
-            let x = floor((Double(w) - Double(b.width)) / 2) - Double(b.minX)
-            let baseline = (inkTop + Double(b.maxY)).rounded()
+            let b = LabelRenderer.metrics(text, font)
+            let x = floor((Double(w) - b.width) / 2) - b.left
+            let baseline = (inkTop - b.top).rounded()
             ctx.textPosition = CGPoint(x: x.rounded(), y: Double(h) - baseline)
-            CTLineDraw(l, ctx)
+            CTLineDraw(LabelRenderer.line(text, font), ctx)
         }
 
         /// Draw one centered line with its ink bottom at `bottom`; returns its ink top.
         func drawCentered(_ text: String, _ font: CTFont, bottom: Double) -> Double {
-            let b = LabelRenderer.ink(text, font)
-            let top = bottom - Double(b.height)
+            let top = bottom - LabelRenderer.metrics(text, font).height
             draw(text, font, inkTop: top)
             return top
         }
@@ -166,8 +175,7 @@ public enum LabelRenderer {
             let stepY = LabelRenderer.lineStep(font, spacing: spacing)
             let baseline0 = inkTop - blk.top
             for (i, text) in lines.enumerated() {
-                let b = LabelRenderer.ink(text, font)
-                draw(text, font, inkTop: baseline0 + Double(i) * stepY - Double(b.maxY))
+                draw(text, font, inkTop: baseline0 + Double(i) * stepY + LabelRenderer.metrics(text, font).top)
             }
             return inkTop + blk.height
         }
@@ -238,7 +246,7 @@ public enum LabelRenderer {
                 // Reserve room for it now; it's drawn after the name, centered in the gap
                 // between the name and the bottom line.
                 middle = (text, s)
-                bottom -= Double(ink(text, font(bold: giveaway, size: s)).height) + Double(px(10))
+                bottom -= metrics(text, font(bold: giveaway, size: s)).height + Double(px(10))
             } else {
                 _ = canvas.drawCentered(text, font(bold: giveaway, size: s), bottom: Double(h - pad))
                 bottom = Double(h - pad - px(60))
@@ -280,7 +288,7 @@ public enum LabelRenderer {
         if let m = middle {
             // Line 2 goes exactly halfway between the name and the bottom line.
             let f = font(bold: giveaway, size: m.size)
-            let inkH = Double(ink(m.text, f).height)
+            let inkH = metrics(m.text, f).height
             let targetTop = nameInkBottom + (footerInkTop - nameInkBottom - inkH) / 2
             canvas.draw(m.text, f, inkTop: targetTop.rounded())
         }
