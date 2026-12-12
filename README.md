@@ -19,7 +19,7 @@ This is the native Mac version, written in Swift. It does everything the [origin
 
 1. Download the newest `.dmg` from [Releases](https://github.com/casefreshllc/hammerslip-mac/releases).
 2. Open it and drag **HammerSlip Swift** into Applications.
-3. The first time, right-click the app and choose **Open** (it isn't from the App Store).
+3. The first time, macOS may say it can't check the app (it isn't from the App Store). Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 4. Click **Whatnot API…** and paste your Whatnot token. If the original HammerSlip is already connected on this Mac, its token is used automatically.
 
 Your files (settings, sales logs, label images) are in **Documents → HammerSlip Swift**.
