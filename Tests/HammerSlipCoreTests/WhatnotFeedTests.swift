@@ -118,7 +118,7 @@ final class WhatnotFeedTests: XCTestCase {
     }
 
     func connected() async {
-        let ok = await waitUntil { got.states.contains { $0.0.hasPrefix("Connected ✓") } }
+        let ok = await waitUntil { self.got.states.contains { $0.0.hasPrefix("Connected ✓") } }
         XCTAssertTrue(ok, "never connected: \(got.states)")
     }
 
@@ -132,7 +132,7 @@ final class WhatnotFeedTests: XCTestCase {
         try? await Task.sleep(nanoseconds: 250_000_000)
         XCTAssertTrue(got.sales.isEmpty, "printed before payment: \(got.outcomes())")
         fake.set([3], status: "pending_fulfillment")
-        let ok = await waitUntil { got.sales.count == 1 }
+        let ok = await waitUntil { self.got.sales.count == 1 }
         XCTAssertTrue(ok)
         XCTAssertEqual(got.outcomes(), ["3:paid"])
         let s = got.sales[0]
@@ -150,7 +150,7 @@ final class WhatnotFeedTests: XCTestCase {
         await connected()
         fake.add(4)
         fake.set([4], status: "failed")
-        let ok = await waitUntil { !got.sales.isEmpty }
+        let ok = await waitUntil { !self.got.sales.isEmpty }
         XCTAssertTrue(ok)
         XCTAssertEqual(got.outcomes(), ["4:failed"])
     }
@@ -159,10 +159,10 @@ final class WhatnotFeedTests: XCTestCase {
         start()
         await connected()
         fake.add(5)
-        let waiting = await waitUntil { got.outcomes() == ["5:waiting"] }
+        let waiting = await waitUntil { self.got.outcomes() == ["5:waiting"] }
         XCTAssertTrue(waiting, "\(got.outcomes())")
         fake.set([5], status: "pending_fulfillment")
-        let paid = await waitUntil { got.outcomes() == ["5:waiting", "5:paid"] }
+        let paid = await waitUntil { self.got.outcomes() == ["5:waiting", "5:paid"] }
         XCTAssertTrue(paid, "\(got.outcomes())")
     }
 
@@ -172,7 +172,7 @@ final class WhatnotFeedTests: XCTestCase {
         for id in 10...19 { fake.add(id) }                 // ten sales, unpaid
         try? await Task.sleep(nanoseconds: 150_000_000)
         fake.set(Array((10...19).reversed()), status: "pending_fulfillment")
-        let ok = await waitUntil { got.paid.count == 10 }
+        let ok = await waitUntil { self.got.paid.count == 10 }
         XCTAssertTrue(ok, "\(got.outcomes())")
         XCTAssertEqual(got.paid.map(\.id), (10...19).map { "\($0)" })
     }
@@ -183,7 +183,7 @@ final class WhatnotFeedTests: XCTestCase {
         for id in 30...60 { fake.add(id) }                // 31 sales, so the first is on page 2
         try? await Task.sleep(nanoseconds: 200_000_000)
         fake.set(Array(30...60), status: "pending_fulfillment")
-        let ok = await waitUntil { got.paid.count == 31 }
+        let ok = await waitUntil { self.got.paid.count == 31 }
         XCTAssertTrue(ok, "\(got.outcomes())")
         XCTAssertEqual(got.paid.map(\.id), (30...60).map { "\($0)" })
     }
@@ -191,11 +191,11 @@ final class WhatnotFeedTests: XCTestCase {
     func testLiveShowOnly() async {
         fake.setShows([["id": "live1", "title": "Friday Night Rips"]])
         start(liveOnly: true)
-        let ok = await waitUntil { got.states.contains { $0.0.contains("Watching your live show: Friday Night Rips") } }
+        let ok = await waitUntil { self.got.states.contains { $0.0.contains("Watching your live show: Friday Night Rips") } }
         XCTAssertTrue(ok, "\(got.states)")
         fake.add(40, status: "pending_fulfillment", show: "other")
         fake.add(41, status: "pending_fulfillment", show: "live1")
-        let printed = await waitUntil { !got.sales.isEmpty }
+        let printed = await waitUntil { !self.got.sales.isEmpty }
         XCTAssertTrue(printed)
         try? await Task.sleep(nanoseconds: 300_000_000)
         XCTAssertEqual(got.outcomes(), ["41:paid"])
@@ -222,7 +222,7 @@ final class WhatnotFeedTests: XCTestCase {
     func testRejectedTokenSaysSo() async {
         fake.unauthorized = true
         start()
-        let ok = await waitUntil { got.states.contains { $0.1 == .bad && $0.0.contains("didn't accept the token") } }
+        let ok = await waitUntil { self.got.states.contains { $0.1 == .bad && $0.0.contains("didn't accept the token") } }
         XCTAssertTrue(ok, "\(got.states)")
     }
 
