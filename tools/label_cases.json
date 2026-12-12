@@ -1,0 +1,14 @@
+[
+  {"name": "01_basic", "username": "buyer_username"},
+  {"name": "02_item", "username": "nbaumamn808", "item": "Fully Functional Device #4"},
+  {"name": "03_giveaway_footer", "username": "tidepodsgud", "item": "FREE XBOX", "giveaway": true, "footer": "Thanks for watching!"},
+  {"name": "04_long_name", "username": "the_very_long_username_here", "item": "Pokemon booster pack", "footer": "HoneyDab3D"},
+  {"name": "05_long_item", "username": "sam", "item": "An extremely long item title that will need to be shortened somewhere"},
+  {"name": "06_giveaway_untitled", "username": "lucky.winner", "giveaway": true},
+  {"name": "07_29x90", "username": "collector.jane", "item": "Charizard", "size": "29x90mm"},
+  {"name": "08_4x6", "username": "bigbuyer", "item": "Mystery box", "footer": "Thanks!", "size": "4x6in"},
+  {"name": "09_62x100_portrait", "username": "portrait_user", "item": "Item name goes here", "footer": "Channel", "size": "62x100mm", "portrait": true},
+  {"name": "10_23x23", "username": "tiny", "size": "23x23mm"},
+  {"name": "11_no_at", "username": "plainname", "show_at_sign": false, "footer": "Casefresh"},
+  {"name": "12_longname_nobreak", "username": "averyveryverylongnamewithoutbreaks", "item": "Slab"}
+]
