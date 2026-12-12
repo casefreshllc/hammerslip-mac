@@ -52,8 +52,9 @@ enum SelfTest {
                 }
                 report["notifications_setting"] = m.cfg.notifications
                 if let w = win { report["window_size"] = "\(Int(w.frame.width))x\(Int(w.frame.height))" }
-                m.cfg.darkMode = true
-                m.applyAppearance()
+                // The app follows the Mac's setting; show it in Dark mode for the second screenshot.
+                report["follows_system_appearance"] = NSApp.appearance == nil
+                NSApp.appearance = NSAppearance(named: .darkAqua)
                 m.openPrinterSettings()
 
                 m.after(6) {
@@ -64,7 +65,7 @@ enum SelfTest {
                     report["printing_log"] = (try? String(contentsOf: AppInfo.printLogURL, encoding: .utf8))
                         .map { String($0.suffix(2000)) } ?? NSNull()
                     m.showPrinterSettings = false
-                    m.cfg.darkMode = false
+                    NSApp.appearance = nil
                     m.cfg.label.footerText = ""
                     m.cfg.save()
                     if let data = try? JSONSerialization.data(withJSONObject: report,

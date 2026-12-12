@@ -117,6 +117,7 @@ jobs:
           if r.get("printer_lookup_seconds", 0) > 3: problems.append("looking up printers took %ss" % r["printer_lookup_seconds"])
           if not r.get("window_shown"): problems.append("app window was not shown")
           if not r.get("menu_bar_icon"): problems.append("no menu bar icon")
+          if not r.get("follows_system_appearance"): problems.append("app doesn't follow the Mac's Light/Dark setting")
           if not r.get("settings_sheet_shown"): problems.append("Printer Settings didn't open")
           if r.get("selected_printer") and "lp -d" not in (r.get("printing_log") or ""):
               problems.append("test print did not reach the Mac print system: %r / %r" % (r.get("printing_log"), r.get("sales_rows")))

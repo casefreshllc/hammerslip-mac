@@ -82,7 +82,6 @@ final class AppModel: ObservableObject {
         if started { return }
         started = true
         SalesLog.retireOld()
-        applyAppearance()
         refreshPrinters()
         if let path = selfTestPath {
             connText = "Not connected (self-test)."
@@ -124,10 +123,6 @@ final class AppModel: ObservableObject {
     }
 
     // MARK: settings
-
-    func applyAppearance() {
-        NSApp?.appearance = NSAppearance(named: cfg.darkMode ? .darkAqua : .aqua)
-    }
 
     func setArmed(_ on: Bool) {
         armed = on

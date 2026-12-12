@@ -42,7 +42,7 @@ struct WhatnotConnectView: View {
                 .foregroundStyle(.secondary)
             if !result.isEmpty {
                 Text(result)
-                    .foregroundColor(level.map { Theme.level($0, dark: m.cfg.darkMode) } ?? .secondary)
+                    .foregroundColor(level.map { Theme.level($0) } ?? .secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
             }

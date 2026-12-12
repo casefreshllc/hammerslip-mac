@@ -88,8 +88,7 @@ struct SettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Section {
-                Toggle("Dark Mode", isOn: Binding(get: { m.cfg.darkMode },
-                                                  set: { m.cfg.darkMode = $0; m.applyAppearance() }))
+                LabeledContent("Appearance:") { Text("follows your Mac's Light/Dark setting") }
                 LabeledContent("Whatnot token:") { Text("kept in your Mac's Keychain") }
             }
         }

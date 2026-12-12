@@ -4,8 +4,6 @@ import SwiftUI
 struct MainView: View {
     @EnvironmentObject var m: AppModel
 
-    private var dark: Bool { m.cfg.darkMode }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             topSection
@@ -47,7 +45,7 @@ struct MainView: View {
                 Text("Whatnot:")
                 Text(m.connText)
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundColor(Theme.level(m.connLevel, dark: dark))
+                    .foregroundColor(Theme.level(m.connLevel))
                     .lineLimit(2)
                     .gridCellColumns(3)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -79,9 +77,6 @@ struct MainView: View {
                 .toggleStyle(.checkbox)
                 .padding(.leading, 12)
             Spacer()
-            Toggle("Dark Mode", isOn: Binding(get: { m.cfg.darkMode },
-                                              set: { m.cfg.darkMode = $0; m.applyAppearance() }))
-                .toggleStyle(.checkbox)
         }
     }
 
@@ -128,7 +123,7 @@ struct MainView: View {
             TableColumn("Time", value: \.time).width(min: 70, ideal: 85, max: 110)
             TableColumn("Buyer", value: \.user).width(min: 90, ideal: 160)
             TableColumn("Label") { r in
-                Text(r.status).foregroundColor(Theme.rowStatus(r.status, dark: dark))
+                Text(r.status).foregroundColor(Theme.rowStatus(r.status))
             }
             .width(min: 110, ideal: 160)
             TableColumn("Item", value: \.item).width(min: 150, ideal: 420)

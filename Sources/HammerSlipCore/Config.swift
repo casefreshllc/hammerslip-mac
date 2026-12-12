@@ -62,7 +62,6 @@ public struct PrinterSettings: Codable, Equatable {
 public struct AppConfig: Codable, Equatable {
     public var printerName = "Brother QL-810W"
     public var dryRun = false                 // "Don't print (save image only)"
-    public var darkMode = false
     public var label = LabelConfig()
     public var printEverySale = false
     public var giveaways = GiveawayMode.always
@@ -77,7 +76,7 @@ public struct AppConfig: Codable, Equatable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case printerName = "printer_name", dryRun = "dry_run", darkMode = "dark_mode", label,
+        case printerName = "printer_name", dryRun = "dry_run", label,
              printEverySale = "print_every_sale", giveaways, printers, notifications,
              menuBar = "menu_bar"
     }
@@ -86,7 +85,6 @@ public struct AppConfig: Codable, Equatable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         printerName = (try? c.decodeIfPresent(String.self, forKey: .printerName)) ?? "Brother QL-810W"
         dryRun = (try? c.decodeIfPresent(Bool.self, forKey: .dryRun)) ?? false
-        darkMode = (try? c.decodeIfPresent(Bool.self, forKey: .darkMode)) ?? false
         label = (try? c.decodeIfPresent(LabelConfig.self, forKey: .label)) ?? LabelConfig()
         printEverySale = (try? c.decodeIfPresent(Bool.self, forKey: .printEverySale)) ?? false
         giveaways = (try? c.decodeIfPresent(GiveawayMode.self, forKey: .giveaways)) ?? .always
