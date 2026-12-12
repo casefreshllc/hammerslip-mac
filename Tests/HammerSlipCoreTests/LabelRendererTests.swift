@@ -70,7 +70,13 @@ final class LabelRendererTests: XCTestCase {
     func testLongNameSplitsOntoTwoLines() {
         let img = LabelRenderer.render(username: "the_very_long_username_here", label: LabelConfig(),
                                        item: "Pokemon booster pack", footer: "HoneyDab3D")
-        XCTAssertEqual(Ink(img).bands.count, 4, "two name lines, item, bottom line")
+        // Two name lines, item, bottom line (an underscore hanging below line 1 can show as
+        // a band of its own).
+        let bands = Ink(img).bands
+        XCTAssertTrue((4...5).contains(bands.count), "\(bands)")
+        let oneLine = LabelRenderer.render(username: "the_very_long_username_here", label: LabelConfig(),
+                                           item: "Pokemon booster pack", footer: "HoneyDab3D", size: (2000, 271))
+        XCTAssertEqual(Ink(oneLine).bands.count, 3, "fits on one line on a very wide label")
     }
 
     func testEverySizeDraws() {
