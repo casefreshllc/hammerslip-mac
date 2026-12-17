@@ -81,12 +81,12 @@ def tile_shadow(ctx):
 
 def tile(ctx):
     squircle(ctx, TX, TY, TW, TW)
-    ctx.set_source(lin(0, TY, 0, TY + TW, [(0, hexrgb("323236")), (0.5, hexrgb("1f1f22")), (1, hexrgb("141416"))]))
+    ctx.set_source(lin(0, TY, 0, TY + TW, [(0, hexrgb("212123")), (1, hexrgb("0f0f10"))]))
     ctx.fill_preserve()
     # thin glassy rim: bright at the top, fading out
     ctx.set_line_width(5)
-    ctx.set_source(lin(0, TY, 0, TY + TW, [(0, hexrgb("ffffff", 0.30)), (0.35, hexrgb("ffffff", 0.07)),
-                                           (1, hexrgb("ffffff", 0.03))]))
+    ctx.set_source(lin(0, TY, 0, TY + TW, [(0, hexrgb("ffffff", 0.16)), (0.3, hexrgb("ffffff", 0.04)),
+                                           (1, hexrgb("ffffff", 0.02))]))
     ctx.clip_preserve()
     ctx.stroke()
     ctx.reset_clip()
@@ -95,7 +95,7 @@ def tile(ctx):
     ctx.clip()
     ctx.set_source(cairo.RadialGradient(512, 60, 0, 512, 60, 640))
     g = ctx.get_source()
-    g.add_color_stop_rgba(0, 1, 1, 1, 0.10)
+    g.add_color_stop_rgba(0, 1, 1, 1, 0.03)
     g.add_color_stop_rgba(1, 1, 1, 1, 0.0)
     ctx.paint()
 
