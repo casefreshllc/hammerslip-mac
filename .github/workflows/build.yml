@@ -95,8 +95,11 @@ jobs:
           APP_PID=$!
           sleep 7;  screencapture -x selftest/1_light_mode.png || echo "screenshot failed"
           sleep 6;  screencapture -x selftest/2_dark_mode_printer_settings.png || echo "screenshot failed"
-          for i in $(seq 1 60); do kill -0 $APP_PID 2>/dev/null || break; sleep 1; done
-          kill $APP_PID 2>/dev/null || true
+          for i in $(seq 1 30); do kill -0 $APP_PID 2>/dev/null || break; sleep 1; done
+          if kill -0 $APP_PID 2>/dev/null; then
+            echo "::error title=selftest::The app didn't quit while showing the Installing window (updates would hang)"
+            kill $APP_PID; exit 1
+          fi
           cp "$HOME/Documents/HammerSlip Swift/selftest_label.png" selftest/ 2>/dev/null || true
           cp "$HOME/Documents/HammerSlip Swift/printing_log.txt" selftest/ 2>/dev/null || true
           python3 - <<'EOF'

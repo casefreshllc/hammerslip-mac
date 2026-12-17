@@ -72,7 +72,9 @@ enum SelfTest {
                                                               options: [.prettyPrinted, .sortedKeys]) {
                         try? data.write(to: URL(fileURLWithPath: reportPath))
                     }
-                    m.after(0.5) { NSApp.terminate(nil) }
+                    // Quit exactly as an update does, with the "Installing…" window showing.
+                    m.updatingText = "Installing… the app will reopen by itself."
+                    m.after(1.5) { m.quitForUpdate() }
                 }
             }
         }

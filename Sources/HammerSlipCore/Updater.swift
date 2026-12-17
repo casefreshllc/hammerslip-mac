@@ -87,7 +87,14 @@ public enum Updater {
     #!/bin/bash
     # Replaces the app with the new version once it has quit, then opens it.
     PID="$1"; APP="$2"; DMG="$3"
-    for i in $(seq 1 120); do kill -0 "$PID" 2>/dev/null || break; sleep 0.5; done
+    for i in $(seq 1 60); do kill -0 "$PID" 2>/dev/null || break; sleep 0.5; done
+    # Still open after 30 seconds: close it, so the new version doesn't open next to the old one.
+    if kill -0 "$PID" 2>/dev/null; then
+      kill "$PID" 2>/dev/null
+      for i in $(seq 1 20); do kill -0 "$PID" 2>/dev/null || break; sleep 0.5; done
+      kill -9 "$PID" 2>/dev/null
+      sleep 1
+    fi
     MNT="$(mktemp -d /tmp/hs_mnt.XXXXXX)"
     if ! hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "$DMG" >/dev/null; then
       open "$DMG"; exit 1

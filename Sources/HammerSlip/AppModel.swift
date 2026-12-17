@@ -487,7 +487,7 @@ final class AppModel: ObservableObject {
                     self?.updatingText = "Installing… the app will reopen by itself."
                     do {
                         try Updater.install(dmg: dmg)
-                        self?.after(0.8) { NSApp.terminate(nil) }
+                        self?.quitForUpdate()
                     } catch {
                         self?.updateFailed(error.localizedDescription)
                     }
@@ -497,6 +497,20 @@ final class AppModel: ObservableObject {
                 DispatchQueue.main.async { [weak self] in self?.updateFailed(message) }
             }
         }
+    }
+
+    /// Quit so the update can be installed. The "Installing…" window is closed first (macOS
+    /// won't quit an app while it's showing), and if anything still keeps the app open, it
+    /// exits anyway after a few seconds, so the update never waits.
+    func quitForUpdate() {
+        updatingText = nil
+        showPrinterSettings = false
+        showWhatnot = false
+        showManualPrint = false
+        alert = nil
+        shutdown()
+        after(0.6) { NSApp.terminate(nil) }
+        after(4) { exit(0) }
     }
 
     private func updateFailed(_ message: String) {
