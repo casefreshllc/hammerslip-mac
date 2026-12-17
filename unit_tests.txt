@@ -1,0 +1,778 @@
+Building for debugging...
+[0/12] /Users/runner/work/hammerslip-mac/hammerslip-mac/.build/arm64-apple-macosx/debug/HammerSlipPackageTests.derived/runner.swift
+[1/12] Write sources
+[5/12] Write HammerSlip-entitlement.plist
+[6/12] Write swift-version--79AA4F9932D1E87A.txt
+[8/21] Emitting module HammerSlipCore
+[9/25] Compiling HammerSlipCore Rules.swift
+[10/25] Compiling HammerSlipCore SalesLog.swift
+[11/25] Compiling HammerSlipCore Updater.swift
+[12/25] Compiling HammerSlipCore Whatnot.swift
+[13/25] Compiling HammerSlipCore ImageTools.swift
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:25:66: warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 23 |         q[kSecReturnData as String] = true
+ 24 |         q[kSecMatchLimit as String] = kSecMatchLimitOne
+ 25 |         if !allowPrompt { q[kSecUseAuthenticationUI as String] = kSecUseAuthenticationUIFail }
+    |                                                                  `- warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 26 |         var out: CFTypeRef?
+ 27 |         let status = withPrompts(allowPrompt) { SecItemCopyMatching(q as CFDictionary, &out) }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:34:9: warning: 'SecKeychainGetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 32 |     static func withPrompts<T>(_ allowed: Bool, _ work: () -> T) -> T {
+ 33 |         var was: DarwinBoolean = true
+ 34 |         SecKeychainGetUserInteractionAllowed(&was)
+    |         `- warning: 'SecKeychainGetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 35 |         SecKeychainSetUserInteractionAllowed(allowed)
+ 36 |         defer { SecKeychainSetUserInteractionAllowed(was.boolValue) }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:35:9: warning: 'SecKeychainSetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 33 |         var was: DarwinBoolean = true
+ 34 |         SecKeychainGetUserInteractionAllowed(&was)
+ 35 |         SecKeychainSetUserInteractionAllowed(allowed)
+    |         `- warning: 'SecKeychainSetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 36 |         defer { SecKeychainSetUserInteractionAllowed(was.boolValue) }
+ 37 |         return work()
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:36:17: warning: 'SecKeychainSetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 34 |         SecKeychainGetUserInteractionAllowed(&was)
+ 35 |         SecKeychainSetUserInteractionAllowed(allowed)
+ 36 |         defer { SecKeychainSetUserInteractionAllowed(was.boolValue) }
+    |                 `- warning: 'SecKeychainSetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 37 |         return work()
+ 38 |     }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:53:19: warning: 'SecKeychainItemCopyAccess' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 51 |             let kcItem = it as! SecKeychainItem
+ 52 |             var access: SecAccess?
+ 53 |             guard SecKeychainItemCopyAccess(kcItem, &access) == errSecSuccess, let a = access else { return "no access" }
+    |                   `- warning: 'SecKeychainItemCopyAccess' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 54 |             var list: CFArray?
+ 55 |             guard SecAccessCopyACLList(a, &list) == errSecSuccess, let acls = list as [AnyObject]? else { return "no acls" }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:55:19: warning: 'SecAccessCopyACLList' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 53 |             guard SecKeychainItemCopyAccess(kcItem, &access) == errSecSuccess, let a = access else { return "no access" }
+ 54 |             var list: CFArray?
+ 55 |             guard SecAccessCopyACLList(a, &list) == errSecSuccess, let acls = list as [AnyObject]? else { return "no acls" }
+    |                   `- warning: 'SecAccessCopyACLList' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 56 |             var removed = 0
+ 57 |             for obj in acls {
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:59:29: warning: 'SecACLCopyAuthorizations' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 57 |             for obj in acls {
+ 58 |                 let acl = obj as! SecACL
+ 59 |                 let auths = SecACLCopyAuthorizations(acl) as [AnyObject]
+    |                             `- warning: 'SecACLCopyAuthorizations' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 60 |                 if auths.contains(where: { ($0 as? String) == (kSecACLAuthorizationPartitionID as String) }) {
+ 61 |                     if SecACLRemove(acl) == errSecSuccess { removed += 1 }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:61:24: warning: 'SecACLRemove' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 59 |                 let auths = SecACLCopyAuthorizations(acl) as [AnyObject]
+ 60 |                 if auths.contains(where: { ($0 as? String) == (kSecACLAuthorizationPartitionID as String) }) {
+ 61 |                     if SecACLRemove(acl) == errSecSuccess { removed += 1 }
+    |                        `- warning: 'SecACLRemove' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 62 |                 }
+ 63 |             }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:65:22: warning: 'SecKeychainItemSetAccess' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 63 |             }
+ 64 |             if removed == 0 { return "no partition" }
+ 65 |             let st = SecKeychainItemSetAccess(kcItem, a)
+    |                      `- warning: 'SecKeychainItemSetAccess' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 66 |             return st == errSecSuccess ? "untied" : "set access failed (\(st))"
+ 67 |         }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:87:48: warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 85 |     public static func delete() {
+ 86 |         var q = base()
+ 87 |         q[kSecUseAuthenticationUI as String] = kSecUseAuthenticationUIFail
+    |                                                `- warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 88 |         _ = withPrompts(false) { SecItemDelete(q as CFDictionary) }
+ 89 |     }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:94:15: warning: 'SecAccessCreate' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 92 |     static func openAccess() -> SecAccess? {
+ 93 |         var access: SecAccess?
+ 94 |         guard SecAccessCreate("HammerSlip" as CFString, nil, &access) == errSecSuccess, let a = access else { return nil }
+    |               `- warning: 'SecAccessCreate' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 95 |         var list: CFArray?
+ 96 |         guard SecAccessCopyACLList(a, &list) == errSecSuccess, let acls = list as [AnyObject]? else { return a }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:96:15: warning: 'SecAccessCopyACLList' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 94 |         guard SecAccessCreate("HammerSlip" as CFString, nil, &access) == errSecSuccess, let a = access else { return nil }
+ 95 |         var list: CFArray?
+ 96 |         guard SecAccessCopyACLList(a, &list) == errSecSuccess, let acls = list as [AnyObject]? else { return a }
+    |               `- warning: 'SecAccessCopyACLList' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 97 |         for obj in acls {
+ 98 |             let acl = obj as! SecACL
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:102:13: warning: 'SecACLCopyContents' was deprecated in macOS 10.10: SecKeychain is deprecated
+100 |             var desc: CFString?
+101 |             var prompt = SecKeychainPromptSelector()
+102 |             SecACLCopyContents(acl, &apps, &desc, &prompt)
+    |             `- warning: 'SecACLCopyContents' was deprecated in macOS 10.10: SecKeychain is deprecated
+103 |             SecACLSetContents(acl, nil, desc ?? ("HammerSlip" as CFString), prompt)
+104 |         }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:103:13: warning: 'SecACLSetContents' was deprecated in macOS 10.10: SecKeychain is deprecated
+101 |             var prompt = SecKeychainPromptSelector()
+102 |             SecACLCopyContents(acl, &apps, &desc, &prompt)
+103 |             SecACLSetContents(acl, nil, desc ?? ("HammerSlip" as CFString), prompt)
+    |             `- warning: 'SecACLSetContents' was deprecated in macOS 10.10: SecKeychain is deprecated
+104 |         }
+105 |         return a
+[14/25] Compiling HammerSlipCore Keychain.swift
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:25:66: warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 23 |         q[kSecReturnData as String] = true
+ 24 |         q[kSecMatchLimit as String] = kSecMatchLimitOne
+ 25 |         if !allowPrompt { q[kSecUseAuthenticationUI as String] = kSecUseAuthenticationUIFail }
+    |                                                                  `- warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 26 |         var out: CFTypeRef?
+ 27 |         let status = withPrompts(allowPrompt) { SecItemCopyMatching(q as CFDictionary, &out) }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:34:9: warning: 'SecKeychainGetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 32 |     static func withPrompts<T>(_ allowed: Bool, _ work: () -> T) -> T {
+ 33 |         var was: DarwinBoolean = true
+ 34 |         SecKeychainGetUserInteractionAllowed(&was)
+    |         `- warning: 'SecKeychainGetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 35 |         SecKeychainSetUserInteractionAllowed(allowed)
+ 36 |         defer { SecKeychainSetUserInteractionAllowed(was.boolValue) }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:35:9: warning: 'SecKeychainSetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 33 |         var was: DarwinBoolean = true
+ 34 |         SecKeychainGetUserInteractionAllowed(&was)
+ 35 |         SecKeychainSetUserInteractionAllowed(allowed)
+    |         `- warning: 'SecKeychainSetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 36 |         defer { SecKeychainSetUserInteractionAllowed(was.boolValue) }
+ 37 |         return work()
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:36:17: warning: 'SecKeychainSetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 34 |         SecKeychainGetUserInteractionAllowed(&was)
+ 35 |         SecKeychainSetUserInteractionAllowed(allowed)
+ 36 |         defer { SecKeychainSetUserInteractionAllowed(was.boolValue) }
+    |                 `- warning: 'SecKeychainSetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 37 |         return work()
+ 38 |     }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:53:19: warning: 'SecKeychainItemCopyAccess' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 51 |             let kcItem = it as! SecKeychainItem
+ 52 |             var access: SecAccess?
+ 53 |             guard SecKeychainItemCopyAccess(kcItem, &access) == errSecSuccess, let a = access else { return "no access" }
+    |                   `- warning: 'SecKeychainItemCopyAccess' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 54 |             var list: CFArray?
+ 55 |             guard SecAccessCopyACLList(a, &list) == errSecSuccess, let acls = list as [AnyObject]? else { return "no acls" }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:55:19: warning: 'SecAccessCopyACLList' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 53 |             guard SecKeychainItemCopyAccess(kcItem, &access) == errSecSuccess, let a = access else { return "no access" }
+ 54 |             var list: CFArray?
+ 55 |             guard SecAccessCopyACLList(a, &list) == errSecSuccess, let acls = list as [AnyObject]? else { return "no acls" }
+    |                   `- warning: 'SecAccessCopyACLList' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 56 |             var removed = 0
+ 57 |             for obj in acls {
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:59:29: warning: 'SecACLCopyAuthorizations' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 57 |             for obj in acls {
+ 58 |                 let acl = obj as! SecACL
+ 59 |                 let auths = SecACLCopyAuthorizations(acl) as [AnyObject]
+    |                             `- warning: 'SecACLCopyAuthorizations' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 60 |                 if auths.contains(where: { ($0 as? String) == (kSecACLAuthorizationPartitionID as String) }) {
+ 61 |                     if SecACLRemove(acl) == errSecSuccess { removed += 1 }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:61:24: warning: 'SecACLRemove' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 59 |                 let auths = SecACLCopyAuthorizations(acl) as [AnyObject]
+ 60 |                 if auths.contains(where: { ($0 as? String) == (kSecACLAuthorizationPartitionID as String) }) {
+ 61 |                     if SecACLRemove(acl) == errSecSuccess { removed += 1 }
+    |                        `- warning: 'SecACLRemove' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 62 |                 }
+ 63 |             }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:65:22: warning: 'SecKeychainItemSetAccess' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 63 |             }
+ 64 |             if removed == 0 { return "no partition" }
+ 65 |             let st = SecKeychainItemSetAccess(kcItem, a)
+    |                      `- warning: 'SecKeychainItemSetAccess' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 66 |             return st == errSecSuccess ? "untied" : "set access failed (\(st))"
+ 67 |         }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:87:48: warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 85 |     public static func delete() {
+ 86 |         var q = base()
+ 87 |         q[kSecUseAuthenticationUI as String] = kSecUseAuthenticationUIFail
+    |                                                `- warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 88 |         _ = withPrompts(false) { SecItemDelete(q as CFDictionary) }
+ 89 |     }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:94:15: warning: 'SecAccessCreate' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 92 |     static func openAccess() -> SecAccess? {
+ 93 |         var access: SecAccess?
+ 94 |         guard SecAccessCreate("HammerSlip" as CFString, nil, &access) == errSecSuccess, let a = access else { return nil }
+    |               `- warning: 'SecAccessCreate' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 95 |         var list: CFArray?
+ 96 |         guard SecAccessCopyACLList(a, &list) == errSecSuccess, let acls = list as [AnyObject]? else { return a }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:96:15: warning: 'SecAccessCopyACLList' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 94 |         guard SecAccessCreate("HammerSlip" as CFString, nil, &access) == errSecSuccess, let a = access else { return nil }
+ 95 |         var list: CFArray?
+ 96 |         guard SecAccessCopyACLList(a, &list) == errSecSuccess, let acls = list as [AnyObject]? else { return a }
+    |               `- warning: 'SecAccessCopyACLList' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 97 |         for obj in acls {
+ 98 |             let acl = obj as! SecACL
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:102:13: warning: 'SecACLCopyContents' was deprecated in macOS 10.10: SecKeychain is deprecated
+100 |             var desc: CFString?
+101 |             var prompt = SecKeychainPromptSelector()
+102 |             SecACLCopyContents(acl, &apps, &desc, &prompt)
+    |             `- warning: 'SecACLCopyContents' was deprecated in macOS 10.10: SecKeychain is deprecated
+103 |             SecACLSetContents(acl, nil, desc ?? ("HammerSlip" as CFString), prompt)
+104 |         }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:103:13: warning: 'SecACLSetContents' was deprecated in macOS 10.10: SecKeychain is deprecated
+101 |             var prompt = SecKeychainPromptSelector()
+102 |             SecACLCopyContents(acl, &apps, &desc, &prompt)
+103 |             SecACLSetContents(acl, nil, desc ?? ("HammerSlip" as CFString), prompt)
+    |             `- warning: 'SecACLSetContents' was deprecated in macOS 10.10: SecKeychain is deprecated
+104 |         }
+105 |         return a
+[15/25] Compiling HammerSlipCore LabelRenderer.swift
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:25:66: warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 23 |         q[kSecReturnData as String] = true
+ 24 |         q[kSecMatchLimit as String] = kSecMatchLimitOne
+ 25 |         if !allowPrompt { q[kSecUseAuthenticationUI as String] = kSecUseAuthenticationUIFail }
+    |                                                                  `- warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 26 |         var out: CFTypeRef?
+ 27 |         let status = withPrompts(allowPrompt) { SecItemCopyMatching(q as CFDictionary, &out) }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:34:9: warning: 'SecKeychainGetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 32 |     static func withPrompts<T>(_ allowed: Bool, _ work: () -> T) -> T {
+ 33 |         var was: DarwinBoolean = true
+ 34 |         SecKeychainGetUserInteractionAllowed(&was)
+    |         `- warning: 'SecKeychainGetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 35 |         SecKeychainSetUserInteractionAllowed(allowed)
+ 36 |         defer { SecKeychainSetUserInteractionAllowed(was.boolValue) }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:35:9: warning: 'SecKeychainSetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 33 |         var was: DarwinBoolean = true
+ 34 |         SecKeychainGetUserInteractionAllowed(&was)
+ 35 |         SecKeychainSetUserInteractionAllowed(allowed)
+    |         `- warning: 'SecKeychainSetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 36 |         defer { SecKeychainSetUserInteractionAllowed(was.boolValue) }
+ 37 |         return work()
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:36:17: warning: 'SecKeychainSetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 34 |         SecKeychainGetUserInteractionAllowed(&was)
+ 35 |         SecKeychainSetUserInteractionAllowed(allowed)
+ 36 |         defer { SecKeychainSetUserInteractionAllowed(was.boolValue) }
+    |                 `- warning: 'SecKeychainSetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 37 |         return work()
+ 38 |     }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:53:19: warning: 'SecKeychainItemCopyAccess' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 51 |             let kcItem = it as! SecKeychainItem
+ 52 |             var access: SecAccess?
+ 53 |             guard SecKeychainItemCopyAccess(kcItem, &access) == errSecSuccess, let a = access else { return "no access" }
+    |                   `- warning: 'SecKeychainItemCopyAccess' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 54 |             var list: CFArray?
+ 55 |             guard SecAccessCopyACLList(a, &list) == errSecSuccess, let acls = list as [AnyObject]? else { return "no acls" }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:55:19: warning: 'SecAccessCopyACLList' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 53 |             guard SecKeychainItemCopyAccess(kcItem, &access) == errSecSuccess, let a = access else { return "no access" }
+ 54 |             var list: CFArray?
+ 55 |             guard SecAccessCopyACLList(a, &list) == errSecSuccess, let acls = list as [AnyObject]? else { return "no acls" }
+    |                   `- warning: 'SecAccessCopyACLList' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 56 |             var removed = 0
+ 57 |             for obj in acls {
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:59:29: warning: 'SecACLCopyAuthorizations' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 57 |             for obj in acls {
+ 58 |                 let acl = obj as! SecACL
+ 59 |                 let auths = SecACLCopyAuthorizations(acl) as [AnyObject]
+    |                             `- warning: 'SecACLCopyAuthorizations' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 60 |                 if auths.contains(where: { ($0 as? String) == (kSecACLAuthorizationPartitionID as String) }) {
+ 61 |                     if SecACLRemove(acl) == errSecSuccess { removed += 1 }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:61:24: warning: 'SecACLRemove' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 59 |                 let auths = SecACLCopyAuthorizations(acl) as [AnyObject]
+ 60 |                 if auths.contains(where: { ($0 as? String) == (kSecACLAuthorizationPartitionID as String) }) {
+ 61 |                     if SecACLRemove(acl) == errSecSuccess { removed += 1 }
+    |                        `- warning: 'SecACLRemove' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 62 |                 }
+ 63 |             }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:65:22: warning: 'SecKeychainItemSetAccess' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 63 |             }
+ 64 |             if removed == 0 { return "no partition" }
+ 65 |             let st = SecKeychainItemSetAccess(kcItem, a)
+    |                      `- warning: 'SecKeychainItemSetAccess' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 66 |             return st == errSecSuccess ? "untied" : "set access failed (\(st))"
+ 67 |         }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:87:48: warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 85 |     public static func delete() {
+ 86 |         var q = base()
+ 87 |         q[kSecUseAuthenticationUI as String] = kSecUseAuthenticationUIFail
+    |                                                `- warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 88 |         _ = withPrompts(false) { SecItemDelete(q as CFDictionary) }
+ 89 |     }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:94:15: warning: 'SecAccessCreate' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 92 |     static func openAccess() -> SecAccess? {
+ 93 |         var access: SecAccess?
+ 94 |         guard SecAccessCreate("HammerSlip" as CFString, nil, &access) == errSecSuccess, let a = access else { return nil }
+    |               `- warning: 'SecAccessCreate' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 95 |         var list: CFArray?
+ 96 |         guard SecAccessCopyACLList(a, &list) == errSecSuccess, let acls = list as [AnyObject]? else { return a }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:96:15: warning: 'SecAccessCopyACLList' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 94 |         guard SecAccessCreate("HammerSlip" as CFString, nil, &access) == errSecSuccess, let a = access else { return nil }
+ 95 |         var list: CFArray?
+ 96 |         guard SecAccessCopyACLList(a, &list) == errSecSuccess, let acls = list as [AnyObject]? else { return a }
+    |               `- warning: 'SecAccessCopyACLList' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 97 |         for obj in acls {
+ 98 |             let acl = obj as! SecACL
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:102:13: warning: 'SecACLCopyContents' was deprecated in macOS 10.10: SecKeychain is deprecated
+100 |             var desc: CFString?
+101 |             var prompt = SecKeychainPromptSelector()
+102 |             SecACLCopyContents(acl, &apps, &desc, &prompt)
+    |             `- warning: 'SecACLCopyContents' was deprecated in macOS 10.10: SecKeychain is deprecated
+103 |             SecACLSetContents(acl, nil, desc ?? ("HammerSlip" as CFString), prompt)
+104 |         }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:103:13: warning: 'SecACLSetContents' was deprecated in macOS 10.10: SecKeychain is deprecated
+101 |             var prompt = SecKeychainPromptSelector()
+102 |             SecACLCopyContents(acl, &apps, &desc, &prompt)
+103 |             SecACLSetContents(acl, nil, desc ?? ("HammerSlip" as CFString), prompt)
+    |             `- warning: 'SecACLSetContents' was deprecated in macOS 10.10: SecKeychain is deprecated
+104 |         }
+105 |         return a
+[16/25] Compiling HammerSlipCore LabelSizes.swift
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:25:66: warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 23 |         q[kSecReturnData as String] = true
+ 24 |         q[kSecMatchLimit as String] = kSecMatchLimitOne
+ 25 |         if !allowPrompt { q[kSecUseAuthenticationUI as String] = kSecUseAuthenticationUIFail }
+    |                                                                  `- warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 26 |         var out: CFTypeRef?
+ 27 |         let status = withPrompts(allowPrompt) { SecItemCopyMatching(q as CFDictionary, &out) }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:34:9: warning: 'SecKeychainGetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 32 |     static func withPrompts<T>(_ allowed: Bool, _ work: () -> T) -> T {
+ 33 |         var was: DarwinBoolean = true
+ 34 |         SecKeychainGetUserInteractionAllowed(&was)
+    |         `- warning: 'SecKeychainGetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 35 |         SecKeychainSetUserInteractionAllowed(allowed)
+ 36 |         defer { SecKeychainSetUserInteractionAllowed(was.boolValue) }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:35:9: warning: 'SecKeychainSetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 33 |         var was: DarwinBoolean = true
+ 34 |         SecKeychainGetUserInteractionAllowed(&was)
+ 35 |         SecKeychainSetUserInteractionAllowed(allowed)
+    |         `- warning: 'SecKeychainSetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 36 |         defer { SecKeychainSetUserInteractionAllowed(was.boolValue) }
+ 37 |         return work()
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:36:17: warning: 'SecKeychainSetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 34 |         SecKeychainGetUserInteractionAllowed(&was)
+ 35 |         SecKeychainSetUserInteractionAllowed(allowed)
+ 36 |         defer { SecKeychainSetUserInteractionAllowed(was.boolValue) }
+    |                 `- warning: 'SecKeychainSetUserInteractionAllowed' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 37 |         return work()
+ 38 |     }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:53:19: warning: 'SecKeychainItemCopyAccess' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 51 |             let kcItem = it as! SecKeychainItem
+ 52 |             var access: SecAccess?
+ 53 |             guard SecKeychainItemCopyAccess(kcItem, &access) == errSecSuccess, let a = access else { return "no access" }
+    |                   `- warning: 'SecKeychainItemCopyAccess' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 54 |             var list: CFArray?
+ 55 |             guard SecAccessCopyACLList(a, &list) == errSecSuccess, let acls = list as [AnyObject]? else { return "no acls" }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:55:19: warning: 'SecAccessCopyACLList' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 53 |             guard SecKeychainItemCopyAccess(kcItem, &access) == errSecSuccess, let a = access else { return "no access" }
+ 54 |             var list: CFArray?
+ 55 |             guard SecAccessCopyACLList(a, &list) == errSecSuccess, let acls = list as [AnyObject]? else { return "no acls" }
+    |                   `- warning: 'SecAccessCopyACLList' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 56 |             var removed = 0
+ 57 |             for obj in acls {
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:59:29: warning: 'SecACLCopyAuthorizations' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 57 |             for obj in acls {
+ 58 |                 let acl = obj as! SecACL
+ 59 |                 let auths = SecACLCopyAuthorizations(acl) as [AnyObject]
+    |                             `- warning: 'SecACLCopyAuthorizations' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 60 |                 if auths.contains(where: { ($0 as? String) == (kSecACLAuthorizationPartitionID as String) }) {
+ 61 |                     if SecACLRemove(acl) == errSecSuccess { removed += 1 }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:61:24: warning: 'SecACLRemove' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 59 |                 let auths = SecACLCopyAuthorizations(acl) as [AnyObject]
+ 60 |                 if auths.contains(where: { ($0 as? String) == (kSecACLAuthorizationPartitionID as String) }) {
+ 61 |                     if SecACLRemove(acl) == errSecSuccess { removed += 1 }
+    |                        `- warning: 'SecACLRemove' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 62 |                 }
+ 63 |             }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:65:22: warning: 'SecKeychainItemSetAccess' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 63 |             }
+ 64 |             if removed == 0 { return "no partition" }
+ 65 |             let st = SecKeychainItemSetAccess(kcItem, a)
+    |                      `- warning: 'SecKeychainItemSetAccess' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 66 |             return st == errSecSuccess ? "untied" : "set access failed (\(st))"
+ 67 |         }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:87:48: warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 85 |     public static func delete() {
+ 86 |         var q = base()
+ 87 |         q[kSecUseAuthenticationUI as String] = kSecUseAuthenticationUIFail
+    |                                                `- warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 88 |         _ = withPrompts(false) { SecItemDelete(q as CFDictionary) }
+ 89 |     }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:94:15: warning: 'SecAccessCreate' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 92 |     static func openAccess() -> SecAccess? {
+ 93 |         var access: SecAccess?
+ 94 |         guard SecAccessCreate("HammerSlip" as CFString, nil, &access) == errSecSuccess, let a = access else { return nil }
+    |               `- warning: 'SecAccessCreate' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 95 |         var list: CFArray?
+ 96 |         guard SecAccessCopyACLList(a, &list) == errSecSuccess, let acls = list as [AnyObject]? else { return a }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:96:15: warning: 'SecAccessCopyACLList' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 94 |         guard SecAccessCreate("HammerSlip" as CFString, nil, &access) == errSecSuccess, let a = access else { return nil }
+ 95 |         var list: CFArray?
+ 96 |         guard SecAccessCopyACLList(a, &list) == errSecSuccess, let acls = list as [AnyObject]? else { return a }
+    |               `- warning: 'SecAccessCopyACLList' was deprecated in macOS 10.10: SecKeychain is deprecated
+ 97 |         for obj in acls {
+ 98 |             let acl = obj as! SecACL
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:102:13: warning: 'SecACLCopyContents' was deprecated in macOS 10.10: SecKeychain is deprecated
+100 |             var desc: CFString?
+101 |             var prompt = SecKeychainPromptSelector()
+102 |             SecACLCopyContents(acl, &apps, &desc, &prompt)
+    |             `- warning: 'SecACLCopyContents' was deprecated in macOS 10.10: SecKeychain is deprecated
+103 |             SecACLSetContents(acl, nil, desc ?? ("HammerSlip" as CFString), prompt)
+104 |         }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Keychain.swift:103:13: warning: 'SecACLSetContents' was deprecated in macOS 10.10: SecKeychain is deprecated
+101 |             var prompt = SecKeychainPromptSelector()
+102 |             SecACLCopyContents(acl, &apps, &desc, &prompt)
+103 |             SecACLSetContents(acl, nil, desc ?? ("HammerSlip" as CFString), prompt)
+    |             `- warning: 'SecACLSetContents' was deprecated in macOS 10.10: SecKeychain is deprecated
+104 |         }
+105 |         return a
+[17/25] Compiling HammerSlipCore AppInfo.swift
+[18/25] Compiling HammerSlipCore CUPS.swift
+[19/25] Compiling HammerSlipCore Config.swift
+[20/25] Compiling HammerSlipCore Diagnostics.swift
+[21/35] Emitting module HammerSlip
+[22/37] Compiling HammerSlip Theme.swift
+[23/37] Compiling HammerSlip WhatnotConnectView.swift
+[24/37] Compiling HammerSlip MainView.swift
+[25/37] Compiling HammerSlip PrinterSettingsView.swift
+[26/37] Compiling HammerSlip SelfTest.swift
+[27/37] Compiling HammerSlip AppModel.swift
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlip/AppModel.swift:441:55: warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+ 34 | /// background work (the Whatnot watcher, printing, update checks) hands results back to it
+ 35 | /// with DispatchQueue.main.
+ 36 | final class AppModel: ObservableObject {
+    |             `- note: class 'AppModel' does not conform to the 'Sendable' protocol
+ 37 |     static weak var shared: AppModel?
+ 38 | 
+    :
+439 |             do { info = try await Updater.check() } catch { err = error.localizedDescription }
+440 |             let (i, e) = (info, err)
+441 |             DispatchQueue.main.async { [weak self] in self?.updateChecked(i, e, manual: manual) }
+    |                                                       `- warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+442 |         }
+443 |     }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlip/AppModel.swift:441:75: warning: capture of 'i' with non-sendable type 'Updater.Info?' in a '@Sendable' closure
+439 |             do { info = try await Updater.check() } catch { err = error.localizedDescription }
+440 |             let (i, e) = (info, err)
+441 |             DispatchQueue.main.async { [weak self] in self?.updateChecked(i, e, manual: manual) }
+    |                                                                           `- warning: capture of 'i' with non-sendable type 'Updater.Info?' in a '@Sendable' closure
+442 |         }
+443 |     }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Updater.swift:12:19: note: struct 'Info' does not conform to the 'Sendable' protocol
+ 10 | /// waits for the app to quit, copies the new app over this one and opens it.
+ 11 | public enum Updater {
+ 12 |     public struct Info {
+    |                   `- note: struct 'Info' does not conform to the 'Sendable' protocol
+ 13 |         public let version: String
+ 14 |         public let url: String?
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlip/AppModel.swift:2:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'HammerSlipCore'
+  1 | import AppKit
+  2 | import HammerSlipCore
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'HammerSlipCore'
+  3 | import SwiftUI
+  4 | 
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlip/AppModel.swift:487:21: warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+ 34 | /// background work (the Whatnot watcher, printing, update checks) hands results back to it
+ 35 | /// with DispatchQueue.main.
+ 36 | final class AppModel: ObservableObject {
+    |             `- note: class 'AppModel' does not conform to the 'Sendable' protocol
+ 37 |     static weak var shared: AppModel?
+ 38 | 
+    :
+485 |                 let dmg = try await Updater.download(info)
+486 |                 DispatchQueue.main.async { [weak self] in
+487 |                     self?.updatingText = "Installing… the app will reopen by itself."
+    |                     `- warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+488 |                     do {
+489 |                         try Updater.install(dmg: dmg)
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlip/AppModel.swift:497:59: warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+ 34 | /// background work (the Whatnot watcher, printing, update checks) hands results back to it
+ 35 | /// with DispatchQueue.main.
+ 36 | final class AppModel: ObservableObject {
+    |             `- note: class 'AppModel' does not conform to the 'Sendable' protocol
+ 37 |     static weak var shared: AppModel?
+ 38 | 
+    :
+495 |             } catch {
+496 |                 let message = error.localizedDescription
+497 |                 DispatchQueue.main.async { [weak self] in self?.updateFailed(message) }
+    |                                                           `- warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+498 |             }
+499 |         }
+[28/37] Compiling HammerSlip HammerSlipApp.swift
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlip/AppModel.swift:441:55: warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+ 34 | /// background work (the Whatnot watcher, printing, update checks) hands results back to it
+ 35 | /// with DispatchQueue.main.
+ 36 | final class AppModel: ObservableObject {
+    |             `- note: class 'AppModel' does not conform to the 'Sendable' protocol
+ 37 |     static weak var shared: AppModel?
+ 38 | 
+    :
+439 |             do { info = try await Updater.check() } catch { err = error.localizedDescription }
+440 |             let (i, e) = (info, err)
+441 |             DispatchQueue.main.async { [weak self] in self?.updateChecked(i, e, manual: manual) }
+    |                                                       `- warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+442 |         }
+443 |     }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlip/AppModel.swift:441:75: warning: capture of 'i' with non-sendable type 'Updater.Info?' in a '@Sendable' closure
+439 |             do { info = try await Updater.check() } catch { err = error.localizedDescription }
+440 |             let (i, e) = (info, err)
+441 |             DispatchQueue.main.async { [weak self] in self?.updateChecked(i, e, manual: manual) }
+    |                                                                           `- warning: capture of 'i' with non-sendable type 'Updater.Info?' in a '@Sendable' closure
+442 |         }
+443 |     }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Updater.swift:12:19: note: struct 'Info' does not conform to the 'Sendable' protocol
+ 10 | /// waits for the app to quit, copies the new app over this one and opens it.
+ 11 | public enum Updater {
+ 12 |     public struct Info {
+    |                   `- note: struct 'Info' does not conform to the 'Sendable' protocol
+ 13 |         public let version: String
+ 14 |         public let url: String?
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlip/AppModel.swift:2:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'HammerSlipCore'
+  1 | import AppKit
+  2 | import HammerSlipCore
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'HammerSlipCore'
+  3 | import SwiftUI
+  4 | 
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlip/AppModel.swift:487:21: warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+ 34 | /// background work (the Whatnot watcher, printing, update checks) hands results back to it
+ 35 | /// with DispatchQueue.main.
+ 36 | final class AppModel: ObservableObject {
+    |             `- note: class 'AppModel' does not conform to the 'Sendable' protocol
+ 37 |     static weak var shared: AppModel?
+ 38 | 
+    :
+485 |                 let dmg = try await Updater.download(info)
+486 |                 DispatchQueue.main.async { [weak self] in
+487 |                     self?.updatingText = "Installing… the app will reopen by itself."
+    |                     `- warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+488 |                     do {
+489 |                         try Updater.install(dmg: dmg)
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlip/AppModel.swift:497:59: warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+ 34 | /// background work (the Whatnot watcher, printing, update checks) hands results back to it
+ 35 | /// with DispatchQueue.main.
+ 36 | final class AppModel: ObservableObject {
+    |             `- note: class 'AppModel' does not conform to the 'Sendable' protocol
+ 37 |     static weak var shared: AppModel?
+ 38 | 
+    :
+495 |             } catch {
+496 |                 let message = error.localizedDescription
+497 |                 DispatchQueue.main.async { [weak self] in self?.updateFailed(message) }
+    |                                                           `- warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+498 |             }
+499 |         }
+[29/37] Compiling HammerSlip MacExtras.swift
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlip/AppModel.swift:441:55: warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+ 34 | /// background work (the Whatnot watcher, printing, update checks) hands results back to it
+ 35 | /// with DispatchQueue.main.
+ 36 | final class AppModel: ObservableObject {
+    |             `- note: class 'AppModel' does not conform to the 'Sendable' protocol
+ 37 |     static weak var shared: AppModel?
+ 38 | 
+    :
+439 |             do { info = try await Updater.check() } catch { err = error.localizedDescription }
+440 |             let (i, e) = (info, err)
+441 |             DispatchQueue.main.async { [weak self] in self?.updateChecked(i, e, manual: manual) }
+    |                                                       `- warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+442 |         }
+443 |     }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlip/AppModel.swift:441:75: warning: capture of 'i' with non-sendable type 'Updater.Info?' in a '@Sendable' closure
+439 |             do { info = try await Updater.check() } catch { err = error.localizedDescription }
+440 |             let (i, e) = (info, err)
+441 |             DispatchQueue.main.async { [weak self] in self?.updateChecked(i, e, manual: manual) }
+    |                                                                           `- warning: capture of 'i' with non-sendable type 'Updater.Info?' in a '@Sendable' closure
+442 |         }
+443 |     }
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlipCore/Updater.swift:12:19: note: struct 'Info' does not conform to the 'Sendable' protocol
+ 10 | /// waits for the app to quit, copies the new app over this one and opens it.
+ 11 | public enum Updater {
+ 12 |     public struct Info {
+    |                   `- note: struct 'Info' does not conform to the 'Sendable' protocol
+ 13 |         public let version: String
+ 14 |         public let url: String?
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlip/AppModel.swift:2:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'HammerSlipCore'
+  1 | import AppKit
+  2 | import HammerSlipCore
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'HammerSlipCore'
+  3 | import SwiftUI
+  4 | 
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlip/AppModel.swift:487:21: warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+ 34 | /// background work (the Whatnot watcher, printing, update checks) hands results back to it
+ 35 | /// with DispatchQueue.main.
+ 36 | final class AppModel: ObservableObject {
+    |             `- note: class 'AppModel' does not conform to the 'Sendable' protocol
+ 37 |     static weak var shared: AppModel?
+ 38 | 
+    :
+485 |                 let dmg = try await Updater.download(info)
+486 |                 DispatchQueue.main.async { [weak self] in
+487 |                     self?.updatingText = "Installing… the app will reopen by itself."
+    |                     `- warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+488 |                     do {
+489 |                         try Updater.install(dmg: dmg)
+
+/Users/runner/work/hammerslip-mac/hammerslip-mac/Sources/HammerSlip/AppModel.swift:497:59: warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+ 34 | /// background work (the Whatnot watcher, printing, update checks) hands results back to it
+ 35 | /// with DispatchQueue.main.
+ 36 | final class AppModel: ObservableObject {
+    |             `- note: class 'AppModel' does not conform to the 'Sendable' protocol
+ 37 |     static weak var shared: AppModel?
+ 38 | 
+    :
+495 |             } catch {
+496 |                 let message = error.localizedDescription
+497 |                 DispatchQueue.main.async { [weak self] in self?.updateFailed(message) }
+    |                                                           `- warning: capture of 'self' with non-sendable type 'AppModel?' in a '@Sendable' closure
+498 |             }
+499 |         }
+[29/37] Write Objects.LinkFileList
+[30/37] Linking HammerSlip
+[31/37] Applying HammerSlip
+[33/37] Compiling HammerSlipCoreTests LabelRendererTests.swift
+[34/38] Emitting module HammerSlipCoreTests
+[35/38] Compiling HammerSlipCoreTests CoreTests.swift
+[36/38] Compiling HammerSlipCoreTests WhatnotFeedTests.swift
+[37/40] Emitting module HammerSlipPackageTests
+[38/40] Compiling HammerSlipPackageTests runner.swift
+[38/40] Write Objects.LinkFileList
+[39/40] Linking HammerSlipPackageTests
+Build complete! (35.14s)
+Test Suite 'All tests' started at 2026-12-17 19:35:46.016.
+Test Suite 'HammerSlipPackageTests.xctest' started at 2026-12-17 19:35:46.018.
+Test Suite 'CUPSTests' started at 2026-12-17 19:35:46.018.
+Test Case '-[HammerSlipCoreTests.CUPSTests testFindPrinter]' started.
+Test Case '-[HammerSlipCoreTests.CUPSTests testFindPrinter]' passed (0.004 seconds).
+Test Case '-[HammerSlipCoreTests.CUPSTests testMediaPageMM]' started.
+Test Case '-[HammerSlipCoreTests.CUPSTests testMediaPageMM]' passed (0.003 seconds).
+Test Case '-[HammerSlipCoreTests.CUPSTests testParseDriverOptions]' started.
+Test Case '-[HammerSlipCoreTests.CUPSTests testParseDriverOptions]' passed (0.000 seconds).
+Test Suite 'CUPSTests' passed at 2026-12-17 19:35:46.026.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'ConfigTests' started at 2026-12-17 19:35:46.026.
+Test Case '-[HammerSlipCoreTests.ConfigTests testDamagedSettingsAreKeptAside]' started.
+Test Case '-[HammerSlipCoreTests.ConfigTests testDamagedSettingsAreKeptAside]' passed (0.006 seconds).
+Test Case '-[HammerSlipCoreTests.ConfigTests testRoundTripAndDefaults]' started.
+Test Case '-[HammerSlipCoreTests.ConfigTests testRoundTripAndDefaults]' passed (0.001 seconds).
+Test Suite 'ConfigTests' passed at 2026-12-17 19:35:46.034.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'KeychainTests' started at 2026-12-17 19:35:46.034.
+Test Case '-[HammerSlipCoreTests.KeychainTests testTokenGoesInTheKeychainNotTheFile]' started.
+Test Case '-[HammerSlipCoreTests.KeychainTests testTokenGoesInTheKeychainNotTheFile]' passed (0.122 seconds).
+Test Suite 'KeychainTests' passed at 2026-12-17 19:35:46.156.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.122 (0.122) seconds
+Test Suite 'LabelRendererTests' started at 2026-12-17 19:35:46.156.
+Test Case '-[HammerSlipCoreTests.LabelRendererTests testDefaultLabelIsBlackAndWhiteAndCentered]' started.
+Test Case '-[HammerSlipCoreTests.LabelRendererTests testDefaultLabelIsBlackAndWhiteAndCentered]' passed (0.133 seconds).
+Test Case '-[HammerSlipCoreTests.LabelRendererTests testEverySizeDraws]' started.
+Test Case '-[HammerSlipCoreTests.LabelRendererTests testEverySizeDraws]' passed (3.264 seconds).
+Test Case '-[HammerSlipCoreTests.LabelRendererTests testExportComparisonCases]' started.
+Test Case '-[HammerSlipCoreTests.LabelRendererTests testExportComparisonCases]' passed (1.005 seconds).
+Test Case '-[HammerSlipCoreTests.LabelRendererTests testLongNameSplitsOntoTwoLines]' started.
+Test Case '-[HammerSlipCoreTests.LabelRendererTests testLongNameSplitsOntoTwoLines]' passed (0.222 seconds).
+Test Case '-[HammerSlipCoreTests.LabelRendererTests testPDFIsThePageSize]' started.
+Test Case '-[HammerSlipCoreTests.LabelRendererTests testPDFIsThePageSize]' passed (0.049 seconds).
+Test Case '-[HammerSlipCoreTests.LabelRendererTests testRotations]' started.
+Test Case '-[HammerSlipCoreTests.LabelRendererTests testRotations]' passed (0.033 seconds).
+Test Case '-[HammerSlipCoreTests.LabelRendererTests testThreeLinesWithLineTwoHalfwayBetween]' started.
+Test Case '-[HammerSlipCoreTests.LabelRendererTests testThreeLinesWithLineTwoHalfwayBetween]' passed (0.048 seconds).
+Test Suite 'LabelRendererTests' passed at 2026-12-17 19:35:50.910.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 4.753 (4.754) seconds
+Test Suite 'LabelSizesTests' started at 2026-12-17 19:35:50.910.
+Test Case '-[HammerSlipCoreTests.LabelSizesTests testDriverNames]' started.
+Test Case '-[HammerSlipCoreTests.LabelSizesTests testDriverNames]' passed (0.001 seconds).
+Test Case '-[HammerSlipCoreTests.LabelSizesTests testFmtRoundsHalfUp]' started.
+Test Case '-[HammerSlipCoreTests.LabelSizesTests testFmtRoundsHalfUp]' passed (0.000 seconds).
+Test Case '-[HammerSlipCoreTests.LabelSizesTests testGetFallsBackAndReplaces]' started.
+Test Case '-[HammerSlipCoreTests.LabelSizesTests testGetFallsBackAndReplaces]' passed (0.000 seconds).
+Test Case '-[HammerSlipCoreTests.LabelSizesTests testOrderNamesAndPixelsMatchThePythonVersion]' started.
+Test Case '-[HammerSlipCoreTests.LabelSizesTests testOrderNamesAndPixelsMatchThePythonVersion]' passed (0.000 seconds).
+Test Suite 'LabelSizesTests' passed at 2026-12-17 19:35:50.912.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'RulesTests' started at 2026-12-17 19:35:50.912.
+Test Case '-[HammerSlipCoreTests.RulesTests testEveryCombination]' started.
+Test Case '-[HammerSlipCoreTests.RulesTests testEveryCombination]' passed (0.000 seconds).
+Test Suite 'RulesTests' passed at 2026-12-17 19:35:50.912.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'SupportTests' started at 2026-12-17 19:35:50.912.
+Test Case '-[HammerSlipCoreTests.SupportTests testHideBuyers]' started.
+Test Case '-[HammerSlipCoreTests.SupportTests testHideBuyers]' passed (0.001 seconds).
+Test Case '-[HammerSlipCoreTests.SupportTests testSalesLogCSVAndRetire]' started.
+Test Case '-[HammerSlipCoreTests.SupportTests testSalesLogCSVAndRetire]' passed (0.005 seconds).
+Test Case '-[HammerSlipCoreTests.SupportTests testVersions]' started.
+Test Case '-[HammerSlipCoreTests.SupportTests testVersions]' passed (0.001 seconds).
+Test Suite 'SupportTests' passed at 2026-12-17 19:35:50.919.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'WhatnotFeedTests' started at 2026-12-17 19:35:50.919.
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testARushPrintsInTheOrderItSold]' started.
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testARushPrintsInTheOrderItSold]' passed (0.509 seconds).
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testDeclinedPaymentIsListedNotPrinted]' started.
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testDeclinedPaymentIsListedNotPrinted]' passed (0.124 seconds).
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testGiveawayAndQuantity]' started.
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testGiveawayAndQuantity]' passed (0.001 seconds).
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testLiveShowOnly]' started.
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testLiveShowOnly]' passed (0.473 seconds).
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testOldOrdersNeverPrintAndNewOnesPrintOncePaid]' started.
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testOldOrdersNeverPrintAndNewOnesPrintOncePaid]' passed (0.885 seconds).
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testPagesBackForAWaitingOrderThatScrolledOff]' started.
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testPagesBackForAWaitingOrderThatScrolledOff]' passed (0.875 seconds).
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testRejectedTokenSaysSo]' started.
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testRejectedTokenSaysSo]' passed (0.053 seconds).
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testSlowPaymentShowsWaitingThenPrints]' started.
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testSlowPaymentShowsWaitingThenPrints]' passed (0.661 seconds).
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testTokenCheck]' started.
+Test Case '-[HammerSlipCoreTests.WhatnotFeedTests testTokenCheck]' passed (0.001 seconds).
+Test Suite 'WhatnotFeedTests' passed at 2026-12-17 19:35:54.500.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 3.580 (3.581) seconds
+Test Suite 'HammerSlipPackageTests.xctest' passed at 2026-12-17 19:35:54.500.
+	 Executed 30 tests, with 0 failures (0 unexpected) in 8.478 (8.481) seconds
+Test Suite 'All tests' passed at 2026-12-17 19:35:54.500.
+	 Executed 30 tests, with 0 failures (0 unexpected) in 8.478 (8.484) seconds
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests passed after 0.001 seconds.

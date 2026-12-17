@@ -1,0 +1,254 @@
+{
+ "01_basic": {
+  "size": [
+   696,
+   271
+  ],
+  "python_ink": 13810,
+  "swift_ink": 13256,
+  "differing_pixels_pct_of_ink": 18.3,
+  "python_box": [
+   27,
+   100,
+   668,
+   170
+  ],
+  "swift_box": [
+   26,
+   101,
+   667,
+   168
+  ]
+ },
+ "02_item": {
+  "size": [
+   696,
+   271
+  ],
+  "python_ink": 21487,
+  "swift_ink": 20812,
+  "differing_pixels_pct_of_ink": 29.9,
+  "python_box": [
+   29,
+   67,
+   664,
+   255
+  ],
+  "swift_box": [
+   30,
+   67,
+   662,
+   255
+  ]
+ },
+ "03_giveaway_footer": {
+  "size": [
+   696,
+   271
+  ],
+  "python_ink": 24378,
+  "swift_ink": 24117,
+  "differing_pixels_pct_of_ink": 13.4,
+  "python_box": [
+   30,
+   53,
+   662,
+   255
+  ],
+  "swift_box": [
+   30,
+   53,
+   662,
+   255
+  ]
+ },
+ "04_long_name": {
+  "size": [
+   696,
+   271
+  ],
+  "python_ink": 29621,
+  "swift_ink": 28653,
+  "differing_pixels_pct_of_ink": 16.4,
+  "python_box": [
+   35,
+   16,
+   662,
+   255
+  ],
+  "swift_box": [
+   33,
+   17,
+   663,
+   255
+  ]
+ },
+ "05_long_item": {
+  "size": [
+   696,
+   271
+  ],
+  "python_ink": 39922,
+  "swift_ink": 38876,
+  "differing_pixels_pct_of_ink": 19.8,
+  "python_box": [
+   18,
+   17,
+   674,
+   255
+  ],
+  "swift_box": [
+   48,
+   17,
+   642,
+   255
+  ]
+ },
+ "06_giveaway_untitled": {
+  "size": [
+   696,
+   271
+  ],
+  "python_ink": 21114,
+  "swift_ink": 20905,
+  "differing_pixels_pct_of_ink": 57.5,
+  "python_box": [
+   26,
+   61,
+   672,
+   255
+  ],
+  "swift_box": [
+   30,
+   62,
+   668,
+   254
+  ]
+ },
+ "07_29x90": {
+  "size": [
+   991,
+   306
+  ],
+  "python_ink": 38290,
+  "swift_ink": 38362,
+  "differing_pixels_pct_of_ink": 36.2,
+  "python_box": [
+   27,
+   58,
+   962,
+   288
+  ],
+  "swift_box": [
+   31,
+   59,
+   957,
+   288
+  ]
+ },
+ "08_4x6": {
+  "size": [
+   1800,
+   1200
+  ],
+  "python_ink": 217412,
+  "swift_ink": 214952,
+  "differing_pixels_pct_of_ink": 7.0,
+  "python_box": [
+   99,
+   280,
+   1710,
+   1129
+  ],
+  "swift_box": [
+   98,
+   281,
+   1709,
+   1129
+  ]
+ },
+ "09_62x100_portrait": {
+  "size": [
+   696,
+   1109
+  ],
+  "python_ink": 42091,
+  "swift_ink": 41024,
+  "differing_pixels_pct_of_ink": 22.6,
+  "python_box": [
+   52,
+   356,
+   648,
+   1068
+  ],
+  "swift_box": [
+   52,
+   356,
+   647,
+   1068
+  ]
+ },
+ "10_23x23": {
+  "size": [
+   200,
+   200
+  ],
+  "python_ink": 3922,
+  "swift_ink": 3667,
+  "differing_pixels_pct_of_ink": 24.5,
+  "python_box": [
+   17,
+   69,
+   184,
+   130
+  ],
+  "swift_box": [
+   16,
+   70,
+   183,
+   128
+  ]
+ },
+ "11_no_at": {
+  "size": [
+   696,
+   271
+  ],
+  "python_ink": 26897,
+  "swift_ink": 26339,
+  "differing_pixels_pct_of_ink": 12.2,
+  "python_box": [
+   30,
+   58,
+   669,
+   255
+  ],
+  "swift_box": [
+   30,
+   58,
+   668,
+   255
+  ]
+ },
+ "12_longname_nobreak": {
+  "size": [
+   696,
+   271
+  ],
+  "python_ink": 25077,
+  "swift_ink": 24074,
+  "differing_pixels_pct_of_ink": 28.3,
+  "python_box": [
+   30,
+   39,
+   665,
+   255
+  ],
+  "swift_box": [
+   30,
+   39,
+   663,
+   255
+  ]
+ }
+}
