@@ -130,6 +130,10 @@ final class ChatController: NSObject, ObservableObject, WKScriptMessageHandler, 
         if let id = showID { open(LiveShow(id: id, title: showTitle)) } else { hasPage = false }
     }
 
+    func closePopups() {
+        webView.evaluateJavaScript("window.__hs && window.__hs.closePopups()", completionHandler: nil)
+    }
+
     func reload() {
         if hasPage { webView.reload() }
     }
@@ -283,6 +287,11 @@ final class ChatController: NSObject, ObservableObject, WKScriptMessageHandler, 
     </div></div></div>
     <video muted></video>
     <div role="dialog" style="position:fixed;left:520px;top:300px;padding:16px">Turn on notifications for this show? <button onclick="this.parentElement.remove()">Not now</button></div>
+    <div data-testid="dialog-content" style="position:fixed;left:600px;top:400px;padding:16px;visibility:visible">Get the app</div>
+    <script>
+    window.__wheelBlocked = false;
+    document.addEventListener('wheel', (e) => { window.__wheelBlocked = true; e.preventDefault(); }, { passive: false });
+    </script>
     <script>
     function add(u, t) {
       const d = document.createElement('div');
@@ -321,8 +330,12 @@ final class ChatController: NSObject, ObservableObject, WKScriptMessageHandler, 
           mentions: document.querySelectorAll('.hs-mention').length,
           videoPaused: [...document.querySelectorAll('video')].every(v => v.paused && v.muted),
           dialogVisible: (() => { const d = document.querySelector('[role=dialog]'); return !!d && getComputedStyle(d).visibility === 'visible'; })(),
-          whatnotBoxHidden: (() => { const i = document.querySelector('[data-testid=chat-input]'); return !!i && i.offsetParent === null; })()
+          whatnotBoxHidden: (() => { const i = document.querySelector('[data-testid=chat-input]'); return !!i && i.offsetParent === null; })(),
+          popupShown: (() => { const d = document.querySelector('[data-testid=dialog-content]'); if (!d) return false; const b = d.getBoundingClientRect(); return getComputedStyle(d).visibility === 'visible' && b.left < 40; })()
         };
+        const m = document.querySelector('[data-testid=chat-message]');
+        m.dispatchEvent(new WheelEvent('wheel', { deltaY: -120, bubbles: true, cancelable: true }));
+        r.chatScrollBlocked = window.__wheelBlocked;
         r.send = window.__hs ? await window.__hs.send('hello from the self-test') : 'no script';
         r.sentShown = [...document.querySelectorAll('[data-testid=chat-message]')].some(m => m.innerText.includes('hello from the self-test'));
         return JSON.stringify(r);
@@ -485,6 +498,7 @@ struct ChatWindowView: View {
                 .toggleStyle(.button)
                 .help("Show what buyers bought next to their names")
             Menu {
+                Button("Close Whatnot pop-up") { chat.closePopups() }
                 Button("Reload chat") { chat.reload() }
                 Button("Back to the chat") { chat.backToChat() }
                 Button("Open in browser") { chat.openInBrowser() }

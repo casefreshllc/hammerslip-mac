@@ -34,9 +34,9 @@ enum ChatScript {
         .hs-mention { background: rgba(255, 178, 31, 0.18) !important; box-shadow: inset 3px 0 0 #f3a712 !important; }
         html.hs-chat body, html.hs-chat [data-testid="desktop-chat-panel"] { pointer-events: auto !important; }
         html.hs-chat .hs-hidden { display: none !important; }
-        html.hs-chat [role="dialog"], html.hs-chat [role="dialog"] *, html.hs-chat [role="alertdialog"], html.hs-chat [role="alertdialog"] * {
+        html.hs-chat [role="dialog"], html.hs-chat [role="alertdialog"], html.hs-chat [aria-modal="true"], html.hs-chat [data-testid="dialog-content"], html.hs-chat [role="dialog"] *, html.hs-chat [role="alertdialog"] *, html.hs-chat [aria-modal="true"] *, html.hs-chat [data-testid="dialog-content"] * {
           visibility: visible !important; pointer-events: auto !important; }
-        html.hs-chat [role="dialog"], html.hs-chat [role="alertdialog"] {
+        html.hs-chat [role="dialog"], html.hs-chat [role="alertdialog"], html.hs-chat [aria-modal="true"], html.hs-chat [data-testid="dialog-content"] {
           position: fixed !important; left: 8px !important; top: 8px !important; right: auto !important; bottom: auto !important;
           width: calc(var(--hs-w, 380px) - 16px) !important; max-width: none !important; max-height: calc(100vh - 16px) !important;
           overflow: auto !important; transform: none !important; margin: 0 !important; z-index: 2147483647 !important;
@@ -49,6 +49,23 @@ enum ChatScript {
         s.textContent = css;
         (document.head || document.documentElement).appendChild(s);
       };
+      // Whatnot's pop-ups block scrolling everywhere else on the page while they're open. Scrolling
+      // inside the chat always goes through: the chat's scroll events are kept away from that.
+      const inChat = (t) => !!(t && t.closest && t.closest('[data-testid="desktop-chat-panel"]'));
+      for (const type of ["wheel", "mousewheel", "touchmove"]) {
+        window.addEventListener(type, (e) => {
+          if (document.documentElement.classList.contains("hs-chat") && inChat(e.target)) e.stopPropagation();
+        }, { capture: true, passive: true });
+      }
+
+      // Close whatever Whatnot pop-up is open (as pressing Esc would).
+      hs.closePopups = () => {
+        const opts = { key: "Escape", code: "Escape", keyCode: 27, which: 27, bubbles: true, cancelable: true };
+        const targets = [document.activeElement, ...document.querySelectorAll('[role="dialog"], [aria-modal="true"], [data-testid="dialog-content"]'), document];
+        for (const t of targets) { if (t) t.dispatchEvent(new KeyboardEvent("keydown", opts)); }
+        return document.querySelectorAll('[role="dialog"], [aria-modal="true"], [data-testid="dialog-content"]').length;
+      };
+
       hs.setWidth = (w) => { document.documentElement.style.setProperty("--hs-w", w + "px"); };
       hs.setOptions = (o) => { Object.assign(hs, o); hs.version++; tick(); };
 
