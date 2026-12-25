@@ -50,6 +50,11 @@ final class ChatController: NSObject, ObservableObject, WKScriptMessageHandler, 
     @Published var showTitle = ""
     @Published var hasPage = false
     @Published var chatShowing = false
+    @Published var inputAvailable = false       // Whatnot's chat box is on the page
+    @Published var draft = ""                   // HammerSlip's message box
+    @Published var sending = false
+    @Published var sendProblem = ""
+    @Published var focusRequest = 0
     private var cssWidth = 0
     private var urlObservation: NSKeyValueObservation?
     private var attached = false
@@ -176,6 +181,8 @@ final class ChatController: NSObject, ObservableObject, WKScriptMessageHandler, 
             cssWidth = 0
             pushWidth(CGFloat(w > 0 ? w : 380))
             pushOptions()
+        case "input":
+            inputAvailable = (body["available"] as? Bool) ?? false
         case "menu":
             if let user = body["user"] as? String { showMenu(for: user) }
         default:
@@ -204,11 +211,41 @@ final class ChatController: NSObject, ObservableObject, WKScriptMessageHandler, 
     }
 
     @objc private func reply(_ sender: NSMenuItem) {
-        guard let user = sender.representedObject as? String,
-              let d = try? JSONSerialization.data(withJSONObject: [user]),
-              let arr = String(data: d, encoding: .utf8) else { return }
-        webView.window?.makeFirstResponder(webView)
-        webView.evaluateJavaScript("window.__hs && window.__hs.reply(\(arr)[0])", completionHandler: nil)
+        guard let user = sender.representedObject as? String else { return }
+        replyTo(user)
+    }
+
+    func replyTo(_ user: String) {
+        let mention = "@\(user) "
+        draft = draft.hasPrefix(mention) ? draft : mention + draft
+        focusRequest += 1
+    }
+
+    /// Hands the message to Whatnot's chat box and presses send.
+    func send() {
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.isEmpty || sending { return }
+        sending = true
+        sendProblem = ""
+        webView.callAsyncJavaScript("return window.__hs ? await window.__hs.send(text) : 'no-input'",
+                                    arguments: ["text": text], in: nil, in: .page) { [weak self] result in
+            guard let self = self else { return }
+            self.sending = false
+            let r: String
+            switch result {
+            case .success(let v): r = (v as? String) ?? "not-sent"
+            case .failure: r = "not-sent"
+            }
+            switch r {
+            case "sent":
+                self.draft = ""
+            case "no-input":
+                self.sendProblem = "Whatnot isn't showing a chat box. Sign in to Whatnot (⋯ menu) to chat."
+            default:
+                self.sendProblem = "The message didn't send. Check for a Whatnot message above, or sign in (⋯ menu)."
+            }
+            self.focusRequest += 1
+        }
     }
 
     @objc private func copyName(_ sender: NSMenuItem) {
@@ -241,9 +278,11 @@ final class ChatController: NSObject, ObservableObject, WKScriptMessageHandler, 
     <div style="display:flex"><div style="width:900px;height:700px;background:#222;color:#fff">video</div>
     <div data-testid="desktop-chat-panel" style="width:287px"><div id="chat">
     <div data-testid="virtuoso-item-list"></div>
-    <input data-testid="chat-input" placeholder="Say something..." style="width:90%;margin:8px">
+    <form onsubmit="event.preventDefault(); const i = this.querySelector('input'); if (i.value.trim()) { add('honeydab3d', i.value); i.value = ''; }">
+    <input data-testid="chat-input" placeholder="Say something..." style="width:90%;margin:8px"></form>
     </div></div></div>
     <video muted></video>
+    <div role="dialog" style="position:fixed;left:520px;top:300px;padding:16px">Turn on notifications for this show? <button onclick="this.parentElement.remove()">Not now</button></div>
     <script>
     function add(u, t) {
       const d = document.createElement('div');
@@ -273,24 +312,34 @@ final class ChatController: NSObject, ObservableObject, WKScriptMessageHandler, 
     }
 
     func selfCheck(_ done: @escaping ([String: Any]) -> Void) {
+        replyTo("collector.jane")
+        let replyDraft = draft
         let js = """
-        JSON.stringify({
+        const r = {
           chat: document.documentElement.classList.contains('hs-chat'),
           badges: [...document.querySelectorAll('.hs-badge')].map(b => b.textContent),
           mentions: document.querySelectorAll('.hs-mention').length,
           videoPaused: [...document.querySelectorAll('video')].every(v => v.paused && v.muted),
-          reply: window.__hs ? window.__hs.reply('collector.jane') : false,
-          input: (document.querySelector('[data-testid=chat-input]') || {}).value || ''
-        })
+          dialogVisible: (() => { const d = document.querySelector('[role=dialog]'); return !!d && getComputedStyle(d).visibility === 'visible'; })(),
+          whatnotBoxHidden: (() => { const i = document.querySelector('[data-testid=chat-input]'); return !!i && i.offsetParent === null; })()
+        };
+        r.send = window.__hs ? await window.__hs.send('hello from the self-test') : 'no script';
+        r.sentShown = [...document.querySelectorAll('[data-testid=chat-message]')].some(m => m.innerText.includes('hello from the self-test'));
+        return JSON.stringify(r);
         """
-        webView.evaluateJavaScript(js) { result, error in
-            var out: [String: Any] = ["error": error?.localizedDescription ?? ""]
-            if let s = result as? String, let d = s.data(using: .utf8),
-               let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] {
-                out = j
+        webView.callAsyncJavaScript(js, arguments: [:], in: nil, in: .page) { result in
+            var out: [String: Any] = [:]
+            switch result {
+            case .success(let v):
+                if let s = v as? String, let d = s.data(using: .utf8),
+                   let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] { out = j }
+            case .failure(let e):
+                out["error"] = e.localizedDescription
             }
             out["chat_showing_reported"] = self.chatShowing
+            out["input_available_reported"] = self.inputAvailable
             out["window_on_top"] = self.window?.level == .floating
+            out["reply_draft"] = replyDraft
             done(out)
         }
     }
@@ -362,6 +411,7 @@ struct ChatWindowView: View {
     @StateObject private var chat = ChatController()
     @State private var link = ""
     @State private var linkError = false
+    @FocusState private var typing: Bool
 
     var body: some View {
         VStack(spacing: 0) {
@@ -372,6 +422,7 @@ struct ChatWindowView: View {
                     .opacity(chat.hasPage ? 1 : 0)
                 if !chat.hasPage { waiting }
             }
+            if chat.hasPage && chat.chatShowing { messageBox }
         }
         .frame(minWidth: 280, minHeight: 320)
         .background(WindowAccessor { w in chat.window = w })
@@ -381,6 +432,35 @@ struct ChatWindowView: View {
         .onChange(of: m.cfg.chatBadges) { _ in chat.pushOptions() }
         .onChange(of: m.cfg.chatMentions) { _ in chat.pushOptions() }
         .onChange(of: m.buyerVersion) { _ in chat.pushOptions() }
+        .onChange(of: chat.focusRequest) { _ in typing = true }
+    }
+
+    private var messageBox: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Divider()
+            HStack(spacing: 6) {
+                TextField(chat.inputAvailable ? "Say something…" : "Sign in to Whatnot to chat (⋯ menu)", text: $chat.draft)
+                    .textFieldStyle(.roundedBorder)
+                    .focused($typing)
+                    .onSubmit { chat.send() }
+                    .onChange(of: chat.draft) { _ in if !chat.sendProblem.isEmpty { chat.sendProblem = "" } }
+                Button { chat.send() } label: {
+                    if chat.sending { ProgressView().controlSize(.small) } else { Image(systemName: "paperplane.fill") }
+                }
+                .help("Send")
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding(.horizontal, 8)
+            .padding(.top, 4)
+            if !chat.sendProblem.isEmpty {
+                Text(chat.sendProblem)
+                    .font(.caption)
+                    .foregroundColor(Theme.bad)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 10)
+            }
+        }
+        .padding(.bottom, 8)
     }
 
     private var toolbar: some View {

@@ -9,6 +9,10 @@ import Foundation
 ///  * Adds a badge next to buyers' names (what they bought this show, or "waiting for payment"),
 ///    and highlights messages that @mention you.
 ///  * Right-clicking a message asks the app for its menu (print a label, reply, copy name).
+///  * Messages are typed in HammerSlip's own box and handed to Whatnot's chat box (send), so a
+///    pop-up on the page can never stop you typing. Whatnot's own box is hidden.
+///  * Pop-ups Whatnot opens (sign-in prompts, notices) are shown inside the chat window, so
+///    they can be seen and closed instead of silently blocking the page.
 enum ChatScript {
     static let source = #"""
     (() => {
@@ -28,6 +32,15 @@ enum ChatScript {
         .hs-buy { background: #dff3e4; color: #1e6b34; }
         .hs-wait { background: #fdf0d5; color: #8a5a00; }
         .hs-mention { background: rgba(255, 178, 31, 0.18) !important; box-shadow: inset 3px 0 0 #f3a712 !important; }
+        html.hs-chat body, html.hs-chat [data-testid="desktop-chat-panel"] { pointer-events: auto !important; }
+        html.hs-chat .hs-hidden { display: none !important; }
+        html.hs-chat [role="dialog"], html.hs-chat [role="dialog"] *, html.hs-chat [role="alertdialog"], html.hs-chat [role="alertdialog"] * {
+          visibility: visible !important; pointer-events: auto !important; }
+        html.hs-chat [role="dialog"], html.hs-chat [role="alertdialog"] {
+          position: fixed !important; left: 8px !important; top: 8px !important; right: auto !important; bottom: auto !important;
+          width: calc(var(--hs-w, 380px) - 16px) !important; max-width: none !important; max-height: calc(100vh - 16px) !important;
+          overflow: auto !important; transform: none !important; margin: 0 !important; z-index: 2147483647 !important;
+          background: #fff; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,0.25); }
       `;
       const addStyle = () => {
         if (document.getElementById("hs-style")) return;
@@ -81,16 +94,38 @@ enum ChatScript {
           if (!v.paused) { try { v.pause(); } catch (e) {} }
         });
         if (panel) panel.querySelectorAll('[data-testid="chat-message"]').forEach(decorate);
+        const input = document.querySelector('[data-testid="chat-input"]');
+        const row = input && (input.closest("form") || input.parentElement);
+        if (row && !row.classList.contains("hs-hidden")) row.classList.add("hs-hidden");
+        const hasInput = !!input;
+        if (hasInput !== hs.hasInput) { hs.hasInput = hasInput; post({ type: "input", available: hasInput }); }
       };
 
-      hs.reply = (user) => {
-        const i = document.querySelector('[data-testid="chat-input"]');
-        if (!i) return false;
+      const setValue = (i, text) => {
         const proto = i.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-        Object.getOwnPropertyDescriptor(proto, "value").set.call(i, "@" + user + " ");
+        Object.getOwnPropertyDescriptor(proto, "value").set.call(i, text);
         i.dispatchEvent(new Event("input", { bubbles: true }));
-        i.focus();
-        return true;
+      };
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const cleared = async (i) => { for (let k = 0; k < 12; k++) { await wait(100); if (!i.value.trim()) return true; } return false; };
+
+      // Send a chat message through Whatnot's own chat box: "sent", "no-input" or "not-sent".
+      hs.send = async (text) => {
+        const i = document.querySelector('[data-testid="chat-input"]');
+        if (!i) return "no-input";
+        if (i.disabled || i.readOnly) return "not-sent";
+        setValue(i, text);
+        await wait(60);
+        const f = i.closest("form");
+        if (f && f.requestSubmit) { f.requestSubmit(); if (await cleared(i)) return "sent"; }
+        const key = { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true };
+        i.dispatchEvent(new KeyboardEvent("keydown", key));
+        i.dispatchEvent(new KeyboardEvent("keypress", key));
+        i.dispatchEvent(new KeyboardEvent("keyup", key));
+        if (await cleared(i)) return "sent";
+        const btn = f && f.querySelector('button[type="submit"], button:not([type])');
+        if (btn) { btn.click(); if (await cleared(i)) return "sent"; }
+        return "not-sent";
       };
 
       document.addEventListener("contextmenu", (e) => {
