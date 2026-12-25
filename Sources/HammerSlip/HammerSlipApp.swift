@@ -31,10 +31,18 @@ struct HammerSlipApp: App {
         .defaultSize(width: 1040, height: 640)
         .commands {
             CommandGroup(replacing: .newItem) {}
+            CommandGroup(before: .windowArrangement) {
+                PopOutChatCommand()
+            }
             CommandGroup(after: .appInfo) {
                 Button("Check for Updates…") { model.checkUpdates(manual: true) }
             }
         }
+
+        Window("Whatnot Chat", id: "chat") {
+            ChatWindowView().environmentObject(model)
+        }
+        .defaultSize(width: 380, height: 680)
 
         Settings {
             SettingsView().environmentObject(model)

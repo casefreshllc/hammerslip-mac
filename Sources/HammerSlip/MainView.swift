@@ -3,6 +3,7 @@ import SwiftUI
 
 struct MainView: View {
     @EnvironmentObject var m: AppModel
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -19,6 +20,7 @@ struct MainView: View {
         .padding(.bottom, 6)
         .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }
         .onAppear { m.start() }
+        .onChange(of: m.chatRequest) { _ in openWindow(id: "chat") }
         .sheet(isPresented: $m.showWhatnot) { WhatnotConnectView().environmentObject(m) }
         .sheet(isPresented: $m.showPrinterSettings) { PrinterSettingsView().environmentObject(m) }
         .sheet(isPresented: $m.showManualPrint) { ManualPrintView().environmentObject(m) }
@@ -73,6 +75,10 @@ struct MainView: View {
                 .frame(minWidth: 230, alignment: .leading)
             Button("Test print") { m.testPrint() }
             Button("Print a name…") { m.showManualPrint = true }
+            Button { openWindow(id: "chat") } label: {
+                Label("Pop out chat", systemImage: "bubble.left.and.bubble.right")
+            }
+            .help("Open your Whatnot show's chat in its own window (⇧⌘C)")
             Toggle("Don't print (save image only)", isOn: $m.cfg.dryRun)
                 .toggleStyle(.checkbox)
                 .padding(.leading, 12)

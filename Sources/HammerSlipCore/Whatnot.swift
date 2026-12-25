@@ -331,6 +331,8 @@ public final class WhatnotFeed {
     let timing: Timing
     let onSale: (WhatnotSale) -> Void
     let onState: (String, ConnLevel) -> Void
+    /// Called (from the background) when the shows that are live change: [(id, title)].
+    public var onLive: (([(id: String, title: String)]) -> Void)?
 
     private var task: Task<Void, Never>?
     private var seen = Set<String>()            // settled (or skipped): never looked at again
@@ -425,7 +427,9 @@ public final class WhatnotFeed {
         showsAt = now()
         let data = (try await client.liveShows())["data"] as? [[String: Any]] ?? []
         let t = Date().timeIntervalSince1970
+        let before = live.map(\.id) + live.map(\.title)
         live = data.map { (str($0["id"]), nonEmpty(str($0["title"])) ?? "your show") }
+        if live.map(\.id) + live.map(\.title) != before { onLive?(live) }
         for s in live { recent[s.id] = t }
         recent = recent.filter { t - $0.value <= timing.recentShowGrace }
     }

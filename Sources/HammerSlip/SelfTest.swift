@@ -40,6 +40,11 @@ enum SelfTest {
             }
             m.addRow("tidepodsgud", "printed", "FREE XBOX", isOrder: true, price: "Giveaway", giveaway: true)
             m.addRow("nbaumamn808", "printed", "Fully Functional Device #4", isOrder: true, price: "$235")
+            // The pop-out chat, on a stand-in for Whatnot's live page.
+            m.sellerUsername = "honeydab3d"
+            m.buyerStats["collector.jane"] = BuyerStat(count: 3, total: 62, waiting: false)
+            m.buyerVersion += 1
+            m.chatRequest += 1
             m.onApiSale(WhatnotSale(id: "1", user: "slowpay_sam", title: "Booster box", price: "$90",
                                     giveaway: false, showID: "", type: "auction", status: "pending",
                                     createdAt: "", outcome: .waiting))
@@ -72,9 +77,28 @@ enum SelfTest {
                                                               options: [.prettyPrinted, .sortedKeys]) {
                         try? data.write(to: URL(fileURLWithPath: reportPath))
                     }
-                    // Quit exactly as an update does, with the "Installing…" window showing.
-                    m.updatingText = "Installing… the app will reopen by itself."
-                    m.after(1.5) { m.quitForUpdate() }
+                    func finish() {
+                        if let data = try? JSONSerialization.data(withJSONObject: report,
+                                                                  options: [.prettyPrinted, .sortedKeys]) {
+                            try? data.write(to: URL(fileURLWithPath: reportPath))
+                        }
+                        // Quit exactly as an update does, with the "Installing…" window showing.
+                        m.updatingText = "Installing… the app will reopen by itself."
+                        m.after(1.5) { m.quitForUpdate() }
+                    }
+                    var done = false
+                    if let chat = ChatController.current {
+                        chat.selfCheck { r in
+                            if done { return }
+                            done = true
+                            report["chat"] = r
+                            finish()
+                        }
+                        m.after(5) { if !done { done = true; report["chat"] = "no answer"; finish() } }
+                    } else {
+                        report["chat"] = "chat window didn't open"
+                        finish()
+                    }
                 }
             }
         }

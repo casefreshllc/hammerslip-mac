@@ -14,6 +14,7 @@ This is the native Mac version, written in Swift. It does everything the [origin
 - An optional bottom line on every label (for example your channel name).
 - Reprint any sale with a double-click, or print any name by hand.
 - A sales log for every show, and a copy of every label printed.
+- **Pop out chat**: your Whatnot show's chat in its own window, like Twitch's pop-out chat. It can stay on top of other windows, shows what each buyer has bought next to their name, highlights messages that mention you, and right-clicking a name prints a label or starts a reply. Sign in to Whatnot in it once to chat.
 
 ## Install
 

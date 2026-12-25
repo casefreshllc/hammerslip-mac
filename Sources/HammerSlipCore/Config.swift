@@ -68,6 +68,10 @@ public struct AppConfig: Codable, Equatable {
     public var printers: [String: PrinterSettings] = [:]
     public var notifications = true           // Mac notifications for problems
     public var menuBar = true                 // menu bar icon; closing the window keeps it running
+    public var chatOnTop = true               // pop-out chat stays on top of other windows
+    public var chatZoom = 1.0                 // pop-out chat text size
+    public var chatBadges = true              // what buyers bought, next to their names
+    public var chatMentions = true            // highlight messages that @mention you
 
     public init() {}
 
@@ -78,7 +82,8 @@ public struct AppConfig: Codable, Equatable {
     enum CodingKeys: String, CodingKey {
         case printerName = "printer_name", dryRun = "dry_run", label,
              printEverySale = "print_every_sale", giveaways, printers, notifications,
-             menuBar = "menu_bar"
+             menuBar = "menu_bar", chatOnTop = "chat_on_top", chatZoom = "chat_zoom",
+             chatBadges = "chat_badges", chatMentions = "chat_mentions"
     }
 
     public init(from decoder: Decoder) throws {
@@ -91,6 +96,10 @@ public struct AppConfig: Codable, Equatable {
         printers = (try? c.decodeIfPresent([String: PrinterSettings].self, forKey: .printers)) ?? [:]
         notifications = (try? c.decodeIfPresent(Bool.self, forKey: .notifications)) ?? true
         menuBar = (try? c.decodeIfPresent(Bool.self, forKey: .menuBar)) ?? true
+        chatOnTop = (try? c.decodeIfPresent(Bool.self, forKey: .chatOnTop)) ?? true
+        chatZoom = min(2, max(0.7, (try? c.decodeIfPresent(Double.self, forKey: .chatZoom)) ?? 1))
+        chatBadges = (try? c.decodeIfPresent(Bool.self, forKey: .chatBadges)) ?? true
+        chatMentions = (try? c.decodeIfPresent(Bool.self, forKey: .chatMentions)) ?? true
     }
 
     public func jsonData() -> Data {

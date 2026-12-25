@@ -58,6 +58,10 @@ struct MenuBarMenu: View {
             }
         }
         Divider()
+        Button("Pop Out Chat") {
+            openWindow(id: "chat")
+            NSApp.activate(ignoringOtherApps: true)
+        }
         Button("Show HammerSlip Window") {
             openWindow(id: "main")
             NSApp.activate(ignoringOtherApps: true)
@@ -86,6 +90,14 @@ struct SettingsView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            Section("Pop-out chat") {
+                Toggle("Keep the chat window on top of other windows", isOn: $m.cfg.chatOnTop)
+                Toggle("Show what buyers bought next to their names", isOn: $m.cfg.chatBadges)
+                Toggle("Highlight messages that mention me", isOn: $m.cfg.chatMentions)
+                Stepper(value: $m.cfg.chatZoom, in: 0.7...2.0, step: 0.1) {
+                    Text("Text size: \(Int((m.cfg.chatZoom * 100).rounded()))%")
+                }
             }
             Section {
                 LabeledContent("Appearance:") { Text("follows your Mac's Light/Dark setting") }

@@ -1,0 +1,114 @@
+import Foundation
+
+/// The script HammerSlip adds to Whatnot's live show page inside the chat window.
+///
+///  * Shows only the chat: everything else on the page is hidden, and the chat panel fills the
+///    window. Whatnot marks its chat with fixed test names (desktop-chat-panel, chat-message,
+///    chat-input), which stay the same when the page is restyled.
+///  * Mutes and pauses the stream's video, so its sound doesn't echo your show.
+///  * Adds a badge next to buyers' names (what they bought this show, or "waiting for payment"),
+///    and highlights messages that @mention you.
+///  * Right-clicking a message asks the app for its menu (print a label, reply, copy name).
+enum ChatScript {
+    static let source = #"""
+    (() => {
+      if (window.__hs) return;
+      const hs = window.__hs = { buyers: {}, seller: "", badges: true, mentions: true, version: 0, on: null };
+      const post = (m) => { try { window.webkit.messageHandlers.hammerslip.postMessage(m); } catch (e) {} };
+      const css = `
+        html.hs-chat, html.hs-chat body { overflow: hidden !important; }
+        html.hs-chat body * { visibility: hidden !important; }
+        html.hs-chat [data-testid="desktop-chat-panel"], html.hs-chat [data-testid="desktop-chat-panel"] * { visibility: visible !important; }
+        html.hs-chat [data-testid="desktop-chat-panel"] {
+          position: fixed !important; left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important;
+          width: var(--hs-w, 380px) !important; max-width: none !important; height: 100vh !important;
+          z-index: 2147483647 !important; background: #fff; transform: none !important; }
+        .hs-badge { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; font-size: 11px;
+          font-weight: 600; line-height: 16px; vertical-align: middle; white-space: nowrap; }
+        .hs-buy { background: #dff3e4; color: #1e6b34; }
+        .hs-wait { background: #fdf0d5; color: #8a5a00; }
+        .hs-mention { background: rgba(255, 178, 31, 0.18) !important; box-shadow: inset 3px 0 0 #f3a712 !important; }
+      `;
+      const addStyle = () => {
+        if (document.getElementById("hs-style")) return;
+        const s = document.createElement("style");
+        s.id = "hs-style";
+        s.textContent = css;
+        (document.head || document.documentElement).appendChild(s);
+      };
+      hs.setWidth = (w) => { document.documentElement.style.setProperty("--hs-w", w + "px"); };
+      hs.setOptions = (o) => { Object.assign(hs, o); hs.version++; tick(); };
+
+      const firstText = (msg) => {
+        const w = document.createTreeWalker(msg, NodeFilter.SHOW_TEXT, { acceptNode: (n) => {
+          const p = n.parentElement;
+          if (!p || p.closest("[data-hs]") || p.closest('[data-testid="chat-message-avatar-link"]')) return NodeFilter.FILTER_REJECT;
+          return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+        }});
+        return w.nextNode();
+      };
+
+      const decorate = (msg) => {
+        const sig = hs.version + "|" + (msg.innerText || "").slice(0, 300);
+        if (msg.dataset.hsSig === sig) return;
+        msg.querySelectorAll("[data-hs]").forEach((e) => e.remove());
+        msg.classList.remove("hs-mention");
+        const t = firstText(msg);
+        if (!t) return;
+        const user = t.nodeValue.trim().replace(/^@/, "");
+        msg.dataset.hsUser = user;
+        const b = hs.buyers[user.toLowerCase()];
+        if (hs.badges && b && t.parentElement) {
+          const s = document.createElement("span");
+          s.dataset.hs = "1";
+          s.className = "hs-badge " + (b.waiting ? "hs-wait" : "hs-buy");
+          s.textContent = b.label;
+          t.parentElement.after(s);
+        }
+        const text = (msg.innerText || "").toLowerCase();
+        if (hs.mentions && hs.seller && text.includes("@" + hs.seller.toLowerCase())) msg.classList.add("hs-mention");
+        msg.dataset.hsSig = hs.version + "|" + (msg.innerText || "").slice(0, 300);
+      };
+
+      const tick = () => {
+        addStyle();
+        const panel = document.querySelector('[data-testid="desktop-chat-panel"]');
+        const on = !!panel && /\/live\//.test(location.pathname);
+        document.documentElement.classList.toggle("hs-chat", on);
+        if (on !== hs.on) { hs.on = on; post({ type: "state", chat: on, path: location.pathname }); }
+        document.querySelectorAll("video, audio").forEach((v) => {
+          v.muted = true;
+          if (!v.paused) { try { v.pause(); } catch (e) {} }
+        });
+        if (panel) panel.querySelectorAll('[data-testid="chat-message"]').forEach(decorate);
+      };
+
+      hs.reply = (user) => {
+        const i = document.querySelector('[data-testid="chat-input"]');
+        if (!i) return false;
+        const proto = i.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+        Object.getOwnPropertyDescriptor(proto, "value").set.call(i, "@" + user + " ");
+        i.dispatchEvent(new Event("input", { bubbles: true }));
+        i.focus();
+        return true;
+      };
+
+      document.addEventListener("contextmenu", (e) => {
+        const m = e.target && e.target.closest && e.target.closest('[data-testid="chat-message"]');
+        if (!m || !m.dataset.hsUser) return;
+        e.preventDefault();
+        post({ type: "menu", user: m.dataset.hsUser });
+      }, true);
+
+      let queued = false;
+      const schedule = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => { queued = false; tick(); });
+      };
+      new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+      setInterval(tick, 1000);
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tick); else tick();
+    })();
+    """#
+}

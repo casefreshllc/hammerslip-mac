@@ -53,6 +53,11 @@ final class AppModel: ObservableObject {
     @Published var updateTitle = "Check for updates"
     @Published var checkingUpdates = false
     @Published var updatingText: String?
+    @Published var liveShow: LiveShow?          // your show that's live now (for the chat)
+    @Published var buyerVersion = 0             // changes whenever buyerStats does
+    @Published var chatRequest = 0              // opens the chat window (self-test)
+    var buyerStats: [String: BuyerStat] = [:]   // lowercased username -> what they bought
+    var sellerUsername: String?
 
     private(set) var eventLog: [(Date, String)] = []
     private var lastNoted: [String: String] = [:]
@@ -184,13 +189,15 @@ final class AppModel: ObservableObject {
             setConn("Connecting to Whatnot…", .warn)
             let id = UUID()
             feedID = id
-            feed = WhatnotFeed(
+            let f = WhatnotFeed(
                 client: WhatnotClient(token: s.token), liveOnly: s.liveOnly,
                 onSale: { sale in DispatchQueue.main.async { [weak self] in
                     if self?.feedID == id { self?.onApiSale(sale) } } },
                 onState: { text, level in DispatchQueue.main.async { [weak self] in
-                    if self?.feedID == id { self?.setConn(text, level) } } }
-            ).start()
+                    if self?.feedID == id { self?.setConn(text, level) } } })
+            f.onLive = { shows in DispatchQueue.main.async { [weak self] in
+                if self?.feedID == id, let s = shows.first { self?.liveShow = LiveShow(id: s.id, title: s.title) } } }
+            feed = f.start()
         } else {
             feedID = UUID()
             setConn("Not connected. Click 'Whatnot API…' at the bottom to connect your Whatnot account.", .bad)
@@ -204,12 +211,17 @@ final class AppModel: ObservableObject {
         }
         connText = text
         connLevel = level
+        if let u = feed?.username, u != "?", u != sellerUsername {
+            sellerUsername = u
+            buyerVersion += 1
+        }
     }
 
     /// An order from Whatnot whose payment has settled (or is taking a while).
     func onApiSale(_ sale: WhatnotSale) {
         let user = sale.user.isEmpty ? "?" : sale.user
         log("[whatnot] order \(sale.id) \(sale.type) \(sale.status) -> \(sale.outcome.rawValue) (created \(sale.createdAt))")
+        noteBuyer(sale)
         if sale.outcome == .waiting {
             waitingRows[sale.id] = addRow(user, "waiting for payment…", sale.title, isOrder: true,
                                           price: sale.price, giveaway: sale.giveaway)
@@ -236,6 +248,30 @@ final class AppModel: ObservableObject {
             }
             handleSale(user: sale.user, title: sale.title, price: sale.price, giveaway: sale.giveaway)
         }
+    }
+
+    /// Keeps track of what each buyer has bought this session (badges in the chat).
+    func noteBuyer(_ sale: WhatnotSale) {
+        let key = sale.user.lowercased()
+        if key.isEmpty { return }
+        var st = buyerStats[key] ?? BuyerStat()
+        switch sale.outcome {
+        case .waiting:
+            st.waiting = true
+        case .paid:
+            st.count += 1
+            st.total += Double(sale.price.replacingOccurrences(of: "$", with: "")
+                .replacingOccurrences(of: ",", with: "")) ?? 0
+            st.waiting = false
+        case .failed, .gaveUp:
+            st.waiting = false
+        }
+        if st.count == 0 && !st.waiting {
+            buyerStats[key] = nil
+        } else {
+            buyerStats[key] = st
+        }
+        buyerVersion += 1
     }
 
     /// A new paid sale: print it or list it.

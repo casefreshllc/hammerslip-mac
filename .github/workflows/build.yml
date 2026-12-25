@@ -120,6 +120,15 @@ jobs:
           if r.get("printer_lookup_seconds", 0) > 3: problems.append("looking up printers took %ss" % r["printer_lookup_seconds"])
           if not r.get("window_shown"): problems.append("app window was not shown")
           if not r.get("menu_bar_icon"): problems.append("no menu bar icon")
+          c = r.get("chat")
+          if not isinstance(c, dict): problems.append("chat window: %r" % c)
+          else:
+              if not c.get("chat"): problems.append("chat-only view didn't turn on: %r" % c)
+              if sorted(c.get("badges", [])) != ["bought 3 · $62", "bought 3 · $62", "waiting for payment"]: problems.append("chat badges: %r" % c.get("badges"))
+              if c.get("mentions") != 1: problems.append("mention highlight: %r" % c.get("mentions"))
+              if c.get("input") != "@collector.jane ": problems.append("reply: %r" % c.get("input"))
+              if not c.get("videoPaused"): problems.append("stream video not muted/paused")
+              if not c.get("window_on_top"): problems.append("chat window not on top")
           if not r.get("follows_system_appearance"): problems.append("app doesn't follow the Mac's Light/Dark setting")
           if not r.get("settings_sheet_shown"): problems.append("Printer Settings didn't open")
           if r.get("selected_printer") and "lp -d" not in (r.get("printing_log") or ""):
