@@ -1,0 +1,1 @@
+2026-12-26 00:24:41  page 27.9x61.0mm, label image 271x696 (turned 90°); lp -d Test_QL_810W -t HammerSlip - test_buyer123 -o media=Custom.1.1x2.4in -o fit-to-page /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/hammerslip_label_32F47756-4E3E-4012-A35F-6184BEECD48E.pdf  ->  exit 0  request id is Test_QL_810W-1 (1 file(s)) 

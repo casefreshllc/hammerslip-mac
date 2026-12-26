@@ -1,0 +1,69 @@
+{
+  "chat" : {
+    "badges" : [
+      "bought 3 · $62",
+      "waiting for payment",
+      "bought 3 · $62"
+    ],
+    "chat" : true,
+    "chat_showing_reported" : true,
+    "chatScrollBlocked" : false,
+    "dialogVisible" : true,
+    "input_available_reported" : true,
+    "mentions" : 1,
+    "popupShown" : true,
+    "reply_draft" : "@collector.jane ",
+    "send" : "sent",
+    "sentShown" : true,
+    "videoPaused" : true,
+    "whatnotBoxHidden" : true,
+    "window_on_top" : true
+  },
+  "data_dir" : "\/Users\/runner\/Documents\/HammerSlip Swift",
+  "follows_system_appearance" : true,
+  "giveaway_choices" : [
+    "Always Print",
+    "Never Print",
+    "Only if first label"
+  ],
+  "label_font_bold" : "Arial Bold",
+  "label_font_regular" : "Arial",
+  "label_pdf_bytes" : 11748,
+  "menu_bar_icon" : true,
+  "notifications_setting" : true,
+  "platform" : "Version 15.8.3 (Build 24H241)",
+  "printer_lookup_seconds" : 0.17999999999999999,
+  "printers" : [
+    "Test_QL_810W"
+  ],
+  "printing_log" : "2026-12-26 00:24:41  page 27.9x61.0mm, label image 271x696 (turned 90°); lp -d Test_QL_810W -t HammerSlip - test_buyer123 -o media=Custom.1.1x2.4in -o fit-to-page \/var\/folders\/q5\/xlpmsm3s0x30clpb_kxky0lr0000gn\/T\/hammerslip_label_32F47756-4E3E-4012-A35F-6184BEECD48E.pdf  ->  exit 0  request id is Test_QL_810W-1 (1 file(s)) \n",
+  "sales_rows" : [
+    [
+      "slowpay_sam",
+      "waiting for payment…"
+    ],
+    [
+      "nbaumamn808",
+      "printed"
+    ],
+    [
+      "tidepodsgud",
+      "printed"
+    ],
+    [
+      "test_buyer123",
+      "printed"
+    ]
+  ],
+  "selected_printer" : "Test_QL_810W",
+  "settings_sheet_shown" : true,
+  "settings_window_options" : [
+    "APOptionalDuplexer",
+    "Duplex",
+    "ManualFeed"
+  ],
+  "status" : "Ready.",
+  "version" : "2.2.2",
+  "window_shown" : true,
+  "window_size" : "1024x640"
+}
